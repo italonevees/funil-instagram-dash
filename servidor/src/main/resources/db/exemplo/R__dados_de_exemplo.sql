@@ -8,7 +8,7 @@ begin
     end if;
 end $$;
 
-truncate eventos, totais_diarios, metricas_conteudo, conteudos, seguidores_diarios restart identity;
+truncate cliques, eventos, totais_diarios, metricas_conteudo, conteudos, seguidores_diarios restart identity;
 
 -- Topo do funil: um total por dia, origem e etapa.
 -- "variacao" faz os números subirem e descerem um pouco a cada dia.
@@ -93,6 +93,21 @@ cross join lateral (select case r.formato when 'reels' then 5 when 'post' then 4
 cross join lateral generate_series(0, v.dias - 1) as d
 cross join lateral (select d::numeric / v.dias as antes, (d + 1)::numeric / v.dias as ate) as f;
 
+-- Cliques nos links com código. Nos stories, a mesma quantidade que o Instagram informa em toques_link.
+insert into cliques (conteudo_id, caminho, ocorrido_em)
+select c.id,
+       case
+           when c.chamada = 'palavra-chave' then 'direct'
+           when c.chamada = 'link' and c.formato = 'stories' then 'link'
+           else 'bio'
+       end,
+       c.publicado_em + make_interval(mins => 20 * n)
+from roteiro r
+join conteudos c on c.titulo = r.titulo
+left join (select conteudo_id, sum(toques_link)::int as toques from metricas_conteudo group by conteudo_id) m
+       on m.conteudo_id = c.id
+cross join lateral generate_series(1, coalesce(m.toques, 4 * r.leads + r.dia % 4)) as n;
+
 insert into seguidores_diarios (dia, novos)
 select date '2026-12-01' + n, 8 + n * 5 % 7
 from generate_series(0, 29) as n;
@@ -109,6 +124,13 @@ pessoas as (
     select g.origem,
            g.origem || '-' || lpad((row_number() over (partition by g.origem order by g.dia, i))::text, 3, '0') as pessoa,
            g.conteudo_id,
+           -- Só o story tem link próprio. Sem conteúdo, a maioria veio pelo link geral da bio; de alguns, não sabemos.
+           case
+               when g.conteudo_id is null then case when i not in (1, 5) then 'bio' end
+               when c.chamada = 'palavra-chave' then 'direct'
+               when c.chamada = 'link' and c.formato = 'stories' then 'link'
+               else 'bio'
+           end as caminho,
            i,
            g.conversas,
            g.vendas,
@@ -116,11 +138,12 @@ pessoas as (
            (date '2026-11-30' + g.dia + i % 3 + make_interval(hours => 10 + i))
                at time zone 'America/Sao_Paulo' as virou_lead_em
     from grupos g
+    left join conteudos c on c.id = g.conteudo_id
     cross join lateral generate_series(1, g.leads) as i
 )
-insert into eventos (pessoa, origem, etapa, ocorrido_em, conteudo_id)
-select pessoa, origem, 'lead', virou_lead_em, conteudo_id from pessoas
+insert into eventos (pessoa, origem, etapa, ocorrido_em, conteudo_id, caminho)
+select pessoa, origem, 'lead', virou_lead_em, conteudo_id, caminho from pessoas
 union all
-select pessoa, origem, 'conversa', virou_lead_em + interval '1 day', null from pessoas where i <= conversas
+select pessoa, origem, 'conversa', virou_lead_em + interval '1 day', null, null from pessoas where i <= conversas
 union all
-select pessoa, origem, 'venda', virou_lead_em + interval '3 days', null from pessoas where i <= vendas;
+select pessoa, origem, 'venda', virou_lead_em + interval '3 days', null, null from pessoas where i <= vendas;

@@ -114,7 +114,7 @@ th:first-child { text-align: left; }
 /* Página de conteúdos: o plano de ação */
 .plano { margin: 16px 0 0; padding: 0; list-style: none; }
 .plano li { display: grid; grid-template-columns: 150px 1fr; gap: 4px 20px; padding: 18px 0; border-top: 1px solid var(--linha); }
-.plano h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+.plano h3, .plano h4 { margin: 0; font-size: 16px; line-height: 1.35; }
 .plano p { margin: 4px 0 0; max-width: 68ch; }
 .plano .detalhe { color: var(--texto-suave); font-size: 14px; }
 .selo { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
@@ -122,6 +122,22 @@ th:first-child { text-align: left; }
 .selo.REPLICAR::before { content: "✓"; color: var(--verde); }
 .selo.TESTAR::before { content: "↻"; color: var(--amarelo); }
 .selo.EVITAR::before { content: "✕"; color: var(--vermelho); }
+
+/* Página de caminhos */
+.selo.AMPLIAR::before { content: "↑"; color: var(--verde); }
+.selo.MANTER::before { content: "="; color: var(--azul); }
+.selo.REVER::before { content: "!"; color: var(--amarelo); }
+.selo.AGUARDAR::before { content: "…"; color: var(--texto-suave); }
+.rotas h3 { margin: 24px 0 -4px; font-size: 20px; }
+.rotas .numeros-da-rota { font-size: 18px; font-weight: 600; }
+.rotas .trilho { height: 10px; margin: 6px 0; background: none; }
+.rotas .barra { min-width: 2px; background: var(--laranja); }
+.modo-de-usar { margin: 12px 0; padding-left: 20px; }
+.modo-de-usar li { margin: 4px 0; }
+#links button {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 8px;
+  background: var(--fundo); color: var(--texto); font: inherit; cursor: pointer;
+}
 
 .padroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 18px; }
 .padroes h3 { margin: 0 0 8px; font-size: 15px; }

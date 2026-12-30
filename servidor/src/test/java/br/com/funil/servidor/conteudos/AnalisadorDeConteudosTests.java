@@ -68,10 +68,19 @@ class AnalisadorDeConteudosTests {
 				.filter(a -> a.resultado().titulo().equals(alvo.titulo())).findFirst().orElseThrow();
 	}
 
+	@Test
+	void avisaQuandoNinguemInformaOsCliques() {
+		var painel = AnalisadorDeConteudos.analisar("reels", java.util.List.of(reel("Sem link com código", 1000, 3, 1, 30, "link")),
+				new Cobertura(0, 0));
+		var top = TopDoFormato.montar(painel, Ordem.CLIQUES);
+		org.assertj.core.api.Assertions.assertThat(top.informado()).isFalse();
+		org.assertj.core.api.Assertions.assertThat(top.melhores()).isEmpty();
+	}
+
 	private static ResultadoDoConteudo reel(String titulo, long alcance, long leads, long vendas, int pulos,
 			String chamada) {
 		return new ResultadoDoConteudo(1, titulo, null, "tutorial", "pergunta", chamada, LocalDate.of(2026, 12, 1), alcance,
-				alcance / 50, 10L, null, 5L, null, null, null, BigDecimal.valueOf(pulos), leads, vendas);
+				alcance / 50, 10L, null, 5L, null, null, null, null, BigDecimal.valueOf(pulos), leads, vendas);
 	}
 
 }

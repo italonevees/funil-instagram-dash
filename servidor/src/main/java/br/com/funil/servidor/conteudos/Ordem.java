@@ -9,7 +9,7 @@ public enum Ordem {
 
 	VENDAS(ResultadoDoConteudo::vendas),
 	LEADS(ResultadoDoConteudo::leads),
-	CLIQUES(ResultadoDoConteudo::toquesLink),
+	CLIQUES(ResultadoDoConteudo::cliques),
 	ALCANCE(ResultadoDoConteudo::alcance);
 
 	private final Function<ResultadoDoConteudo, Long> medida;
@@ -18,7 +18,7 @@ public enum Ordem {
 		this.medida = medida;
 	}
 
-	/** Nulo quando o Instagram não informa este número para o formato. */
+	/** Nulo quando não temos este número: o Instagram não informa e não há link com código. */
 	Long valor(ResultadoDoConteudo resultado) {
 		return medida.apply(resultado);
 	}

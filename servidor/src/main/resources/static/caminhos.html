@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caminhos · Funil do Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html">Funil</a>
+      <a href="top5.html">Top 5</a>
+      <a href="conteudos.html">Conteúdos</a>
+      <a href="caminhos.html" aria-current="page">Caminhos</a>
+    </nav>
+    <header>
+      <h1>Os caminhos que mais vendem</h1>
+      <p class="apoio">Por onde a pessoa passa entre ver o conteúdo e comprar. Cada caminho é comparado só com os do mesmo formato.</p>
+      <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes caminhos e números são inventados e não representam um perfil real.</p>
+    </header>
+
+    <form class="filtros" id="filtros">
+      <div class="atalhos" role="group" aria-label="Atalhos de período">
+        <button type="button" data-dias="7" aria-pressed="false">7 dias</button>
+        <button type="button" data-dias="30" aria-pressed="true">30 dias</button>
+        <button type="button" data-dias="tudo" aria-pressed="false">Tudo</button>
+      </div>
+      <label>De <input type="date" id="inicio" required></label>
+      <label>Até <input type="date" id="fim" required></label>
+    </form>
+
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+
+    <div id="resultado">
+      <section class="cartao">
+        <h2 id="titulo-rotas"></h2>
+        <p class="apoio" id="resumo"></p>
+        <div class="rotas" id="rotas"></div>
+      </section>
+
+      <section class="cartao secao">
+        <h2>Links com código</h2>
+        <p class="apoio">Cada link conta o clique e leva à página de pagamento dizendo de qual conteúdo a pessoa veio.</p>
+        <ul class="modo-de-usar">
+          <li><strong>Link:</strong> use na figurinha de link do story.</li>
+          <li><strong>Direct:</strong> use na mensagem automática que responde à palavra-chave.</li>
+          <li><strong>Bio:</strong> use no botão da página da bio que fala desse conteúdo. Para o botão geral, use <code>/ir/bio</code>.</li>
+        </ul>
+        <div class="rolagem"><table id="links"></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="comum.js"></script>
+  <script src="top.js"></script>
+  <script src="caminhos.js"></script>
+</body>
+</html>

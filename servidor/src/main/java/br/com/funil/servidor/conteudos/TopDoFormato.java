@@ -10,7 +10,7 @@ import br.com.funil.servidor.conteudos.PainelDeConteudos.Analise;
  *
  * @param publicados   quantos foram publicados no período
  * @param comResultado quantos tiveram ao menos 1 no número escolhido
- * @param informado    falso quando o Instagram não informa esse número para o formato
+ * @param informado    falso quando ninguém informa esse número para o formato
  */
 public record TopDoFormato(String formato, int publicados, int comResultado, boolean informado,
 		List<Analise> melhores) {

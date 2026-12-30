@@ -1,4 +1,4 @@
-// O que o Top 5 e a apresentação usam: nomes, frase de resumo e capa.
+// O que o Top 5, a apresentação e os caminhos usam: nomes, frase de resumo e capa.
 
 const FORMATOS = {
   reels: { titulo: 'Reels', um: 'reel', varios: 'reels' },
@@ -9,7 +9,7 @@ const FORMATOS = {
 const ORDENS = {
   vendas: { campo: 'vendas', um: 'venda', varios: 'vendas', fizeram: ['trouxe venda', 'trouxeram venda'] },
   leads: { campo: 'leads', um: 'lead', varios: 'leads', fizeram: ['trouxe lead', 'trouxeram leads'] },
-  cliques: { campo: 'toquesLink', um: 'clique', varios: 'cliques', fizeram: ['levou ao link', 'levaram ao link'] },
+  cliques: { campo: 'cliques', um: 'clique', varios: 'cliques', fizeram: ['levou ao link', 'levaram ao link'] },
   alcance: { campo: 'alcance', um: 'de alcance', varios: 'de alcance', fizeram: ['teve alcance', 'tiveram alcance'] },
 };
 
@@ -17,7 +17,7 @@ function resumoDo(top, ordem) {
   const nome = FORMATOS[top.formato];
   if (top.publicados === 0) return `Nenhum ${nome.um} publicado no período.`;
   if (!top.informado) {
-    return `O Instagram não informa quantos cliques cada ${nome.um} trouxe. Compare por vendas ou leads.`;
+    return `Ainda não há cliques: o Instagram não informa quantos cada ${nome.um} trouxe. Use os links com código da página Caminhos.`;
   }
   const { fizeram } = ORDENS[ordem];
   if (top.comResultado === 0) return `Nenhum dos ${plural(top.publicados, nome.um, nome.varios)} ${fizeram[0]}.`;

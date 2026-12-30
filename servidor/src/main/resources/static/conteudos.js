@@ -7,9 +7,9 @@ const NOME_DA_DIMENSAO = { tema: 'Tema', gancho: 'Gancho', chamada: 'Chamada' };
 // Cada formato mostra só o que o Instagram informa sobre ele.
 const COLUNAS = {
   reels: [['alcance', 'Alcance'], ['pulosPct', 'Pulou em 3 s'], ['compartilhamentos', 'Compart.'],
-    ['salvamentos', 'Salvos'], ['seguidores', 'Seguidores (estimativa)']],
+    ['salvamentos', 'Salvos'], ['cliques', 'Cliques no link'], ['seguidores', 'Seguidores (estimativa)']],
   post: [['alcance', 'Alcance'], ['compartilhamentos', 'Compart.'], ['salvamentos', 'Salvos'],
-    ['visitasPerfil', 'Visitas ao perfil'], ['seguidores', 'Seguidores']],
+    ['visitasPerfil', 'Visitas ao perfil'], ['cliques', 'Cliques no link'], ['seguidores', 'Seguidores']],
   stories: [['alcance', 'Alcance'], ['saidas', 'Saídas'], ['respostas', 'Respostas'],
     ['toquesLink', 'Toques no link'], ['visitasPerfil', 'Visitas ao perfil'], ['seguidores', 'Seguidores']],
 };

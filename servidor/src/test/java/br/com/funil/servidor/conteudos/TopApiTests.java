@@ -60,10 +60,11 @@ class TopApiTests {
 	}
 
 	@Test
-	void avisaQuandoOInstagramNaoInformaCliques() throws Exception {
+	void contaOsCliquesDosLinksComCodigo() throws Exception {
+		// Nos reels e posts, os cliques vêm dos nossos links; nos stories, do Instagram.
 		api.perform(get(DEZEMBRO + "&ordem=cliques"))
-				.andExpect(jsonPath("$[*].informado", contains(false, false, true)))
-				.andExpect(jsonPath("$[0].melhores", hasSize(0)))
+				.andExpect(jsonPath("$[*].informado", contains(true, true, true)))
+				.andExpect(jsonPath("$[0].melhores[*].resultado.cliques", contains(30, 28, 24, 14, 7)))
 				.andExpect(jsonPath("$[2].melhores[0].resultado.titulo").value("Últimas vagas do mês"));
 	}
 

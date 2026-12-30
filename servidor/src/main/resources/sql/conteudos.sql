@@ -57,13 +57,16 @@ select c.id, c.titulo, c.capa, c.tema, c.gancho, c.chamada,
        coalesce(m.compartilhamentos, 0) as compartilhamentos,
        m.salvamentos, m.visitas_perfil,
        coalesce(m.seguidores, e.seguidores) as seguidores,
-       m.toques_link, m.respostas, m.saidas, m.pulos_pct,
+       m.toques_link,
+       coalesce(m.toques_link, k.cliques) as cliques,
+       m.respostas, m.saidas, m.pulos_pct,
        coalesce(r.leads, 0) as leads,
        coalesce(r.vendas, 0) as vendas
 from conteudos c
 left join metricas m on m.conteudo_id = c.id
 left join estimativa e on e.conteudo_id = c.id
 left join resultado r on r.conteudo_id = c.id
+left join (select conteudo_id, count(*) as cliques from cliques group by conteudo_id) k on k.conteudo_id = c.id
 where c.formato = :formato
   and c.publicado_em >= cast(:inicio as date)::timestamp at time zone 'America/Sao_Paulo'
   and c.publicado_em < (cast(:fim as date) + 1)::timestamp at time zone 'America/Sao_Paulo'

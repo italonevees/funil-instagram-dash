@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamento de exemplo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <h1>Aqui entraria a página de pagamento</h1>
+    <p class="apoio">Esta página é só um exemplo. Ela mostra o que a plataforma recebe junto com a pessoa.</p>
+    <section class="cartao secao"><div class="rolagem"><table id="recebido"></table></div></section>
+    <p><a class="botao" href="caminhos.html">Voltar aos caminhos</a></p>
+  </main>
+  <script src="comum.js"></script>
+  <script>
+    const recebido = [...new URLSearchParams(location.search)];
+    el('recebido').append(...(recebido.length ? recebido : [['Código', 'nenhum']]).map(([nome, valor]) => {
+      const linha = document.createElement('tr');
+      linha.append(criar('th', '', nome), criar('td', '', valor));
+      return linha;
+    }));
+  </script>
+</body>
+</html>
