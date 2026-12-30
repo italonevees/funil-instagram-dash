@@ -1,7 +1,6 @@
 // Página de conteúdos: número -> porquê -> ação -> meta.
 // A decisão é tomada no servidor (AnalisadorDeConteudos.java); aqui só desenhamos.
 
-const NOME_DO_VEREDITO = { REPLICAR: 'Replicar', TESTAR: 'Testar de novo', EVITAR: 'Evitar' };
 const NOME_DO_FORMATO = { reels: 'reels', post: 'posts', stories: 'stories' };
 const NOME_DA_DIMENSAO = { tema: 'Tema', gancho: 'Gancho', chamada: 'Chamada' };
 
@@ -17,13 +16,6 @@ const COLUNAS = {
 
 let formato = 'reels';
 let ultimoPedido = 0;
-
-const plural = (n, um, varios) => `${numero.format(n)} ${n === 1 ? um : varios}`;
-
-function dataCurta(texto) {
-  const [, mes, dia] = texto.split('-');
-  return `${dia}/${mes}`;
-}
 
 function desenharPlano(painel) {
   const { conteudos, cobertura } = painel;

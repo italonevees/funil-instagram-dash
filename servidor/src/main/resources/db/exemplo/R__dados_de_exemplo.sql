@@ -65,8 +65,9 @@ from (values
 ) as r (formato, dia, titulo, tema, gancho, chamada, alcance, compart, salvos, visitas, seguidores,
         toques, respostas, saidas, pulos, leads, conversas, vendas);
 
-insert into conteudos (formato, titulo, tema, gancho, chamada, publicado_em)
+insert into conteudos (formato, titulo, tema, gancho, chamada, capa, publicado_em)
 select formato, titulo, tema, gancho, chamada,
+       'capas/exemplo/' || formato || '-' || lpad(dia::text, 2, '0') || '.svg',
        (date '2026-11-30' + dia + time '09:00') at time zone 'America/Sao_Paulo'
 from roteiro
 order by dia, formato;

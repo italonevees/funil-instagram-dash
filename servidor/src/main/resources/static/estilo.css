@@ -129,9 +129,31 @@ th:first-child { text-align: left; }
 
 td.texto, th.texto { text-align: left; white-space: normal; min-width: 180px; }
 
+/* Página do Top 5: uma fileira de capas por formato */
+.top { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+.capa { position: relative; overflow: hidden; border-radius: 10px; background: var(--azul-claro); aspect-ratio: 9 / 16; }
+.capa.post { aspect-ratio: 4 / 5; }
+.capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.capa .sem-imagem { display: block; padding: 48px 14px 14px; font-weight: 700; line-height: 1.25; }
+.capa .posicao {
+  position: absolute; bottom: 8px; left: 8px;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; background: var(--fundo); font-weight: 700;
+}
+.top h3 { margin: 10px 0 0; font-size: 15px; line-height: 1.35; }
+.top .destaque { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.top .detalhe { margin: 2px 0 0; color: var(--texto-suave); font-size: 13px; }
+.top .selo { margin-top: 8px; font-size: 14px; }
+.top details { margin-top: 6px; }
+.top details p { margin: 6px 0 0; font-size: 14px; }
+
 @media (max-width: 720px) {
   .plano li, .padroes { grid-template-columns: 1fr; }
   .numeros { grid-template-columns: repeat(2, 1fr); }
+  /* No celular, as capas passam para o lado com o dedo */
+  .top { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 44%; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+  .top li { scroll-snap-align: start; }
+  .filtros .atalhos { flex-wrap: wrap; }
   .funil li { grid-template-columns: 1fr auto auto; gap: 4px 14px; padding: 12px 0; }
   .funil .medida { grid-column: 1 / -1; grid-row: 2; }
 }

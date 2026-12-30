@@ -7,7 +7,7 @@ import java.time.LocalDate;
  * O que um conteúdo rendeu, como veio do banco.
  * Os campos nulos são os que o Instagram não informa para aquele formato.
  */
-public record ResultadoDoConteudo(long id, String titulo, String tema, String gancho, String chamada,
+public record ResultadoDoConteudo(long id, String titulo, String capa, String tema, String gancho, String chamada,
 		LocalDate publicadoEm, long alcance, long compartilhamentos, Long salvamentos, Long visitasPerfil,
 		Long seguidores, Long toquesLink, Long respostas, Long saidas, BigDecimal pulosPct, long leads, long vendas) {
 

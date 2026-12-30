@@ -1,10 +1,12 @@
-// O que as duas páginas usam: textos, datas, busca na API e filtro de período.
+// O que todas as páginas usam: textos, datas, busca na API e filtro de período.
 
 const el = (id) => document.getElementById(id);
 const numero = new Intl.NumberFormat('pt-BR');
 const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const porcento = (valor) => (valor === null ? '–' : `${decimal.format(valor)}%`);
 const nomeDaOrigem = (origem) => origem.charAt(0).toUpperCase() + origem.slice(1);
+const plural = (n, um, varios) => `${numero.format(n)} ${n === 1 ? um : varios}`;
+const NOME_DO_VEREDITO = { REPLICAR: 'Replicar', TESTAR: 'Testar de novo', EVITAR: 'Evitar' };
 
 // ---------- Datas ----------
 
@@ -17,6 +19,11 @@ function paraTexto(data) {
 function somarDias(texto, dias) {
   const [ano, mes, dia] = texto.split('-').map(Number);
   return paraTexto(new Date(ano, mes - 1, dia + dias));
+}
+
+function dataCurta(texto) {
+  const [, mes, dia] = texto.split('-');
+  return `${dia}/${mes}`;
 }
 
 // ---------- API ----------

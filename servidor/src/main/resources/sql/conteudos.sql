@@ -51,7 +51,7 @@ resultado as (
     group by l.conteudo_id
 )
 
-select c.id, c.titulo, c.tema, c.gancho, c.chamada,
+select c.id, c.titulo, c.capa, c.tema, c.gancho, c.chamada,
        cast(c.publicado_em at time zone 'America/Sao_Paulo' as date) as publicado_em,
        coalesce(m.alcance, 0) as alcance,
        coalesce(m.compartilhamentos, 0) as compartilhamentos,

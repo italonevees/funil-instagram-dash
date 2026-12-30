@@ -70,7 +70,7 @@ class AnalisadorDeConteudosTests {
 
 	private static ResultadoDoConteudo reel(String titulo, long alcance, long leads, long vendas, int pulos,
 			String chamada) {
-		return new ResultadoDoConteudo(1, titulo, "tutorial", "pergunta", chamada, LocalDate.of(2026, 12, 1), alcance,
+		return new ResultadoDoConteudo(1, titulo, null, "tutorial", "pergunta", chamada, LocalDate.of(2026, 12, 1), alcance,
 				alcance / 50, 10L, null, 5L, null, null, null, BigDecimal.valueOf(pulos), leads, vendas);
 	}
 

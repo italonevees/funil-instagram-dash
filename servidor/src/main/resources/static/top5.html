@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Top 5 · Funil do Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html">Funil</a>
+      <a href="top5.html" aria-current="page">Top 5</a>
+      <a href="conteudos.html">Conteúdos</a>
+    </nav>
+    <header>
+      <h1>Os 5 melhores de cada formato</h1>
+      <p class="apoio">Cada conteúdo comparado só com os do mesmo formato. Em cada capa, veja o que fazer e a meta.</p>
+      <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes conteúdos e números são inventados e não representam um perfil real.</p>
+    </header>
+
+    <form class="filtros" id="filtros">
+      <div class="atalhos" role="group" aria-label="Ordenar por">
+        <button type="button" data-ordem="vendas" aria-pressed="true">Vendas</button>
+        <button type="button" data-ordem="leads" aria-pressed="false">Leads</button>
+        <button type="button" data-ordem="cliques" aria-pressed="false">Cliques</button>
+        <button type="button" data-ordem="alcance" aria-pressed="false">Alcance</button>
+      </div>
+      <div class="atalhos" role="group" aria-label="Atalhos de período">
+        <button type="button" data-dias="7" aria-pressed="false">7 dias</button>
+        <button type="button" data-dias="30" aria-pressed="true">30 dias</button>
+        <button type="button" data-dias="tudo" aria-pressed="false">Tudo</button>
+      </div>
+      <label>Publicados de <input type="date" id="inicio" required></label>
+      <label>Até <input type="date" id="fim" required></label>
+    </form>
+
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+
+    <div id="resultado"></div>
+  </main>
+  <script src="comum.js"></script>
+  <script src="top5.js"></script>
+</body>
+</html>
