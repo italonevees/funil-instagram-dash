@@ -1,0 +1,3 @@
+# Linguagens mostradas no GitHub
+*.sql linguist-detectable
+servidor/src/main/resources/static/bibliotecas/** linguist-vendored
