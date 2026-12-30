@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apresentação · Funil do Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="apresentacao.css">
+</head>
+<body class="apresentacao">
+  <main id="telas" aria-live="polite">
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+  </main>
+  <footer class="controles">
+    <a href="top5.html">Sair</a>
+    <span class="origem-dos-dados"><span id="periodo"></span><span id="aviso-exemplo" hidden> · Dados de exemplo, inventados</span></span>
+    <button type="button" id="tela-cheia">Tela cheia</button>
+    <button type="button" id="anterior" aria-label="Tela anterior">←</button>
+    <span id="posicao"></span>
+    <button type="button" id="proxima" aria-label="Próxima tela">→</button>
+  </footer>
+  <script src="comum.js"></script>
+  <script src="top.js"></script>
+  <script src="apresentacao.js"></script>
+</body>
+</html>

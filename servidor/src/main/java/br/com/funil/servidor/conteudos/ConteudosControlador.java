@@ -9,15 +9,19 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.funil.servidor.funil.FunilRepositorio;
+
 @RestController
 public class ConteudosControlador {
 
 	private static final List<String> FORMATOS = List.of("reels", "post", "stories");
 
 	private final ConteudosRepositorio repositorio;
+	private final FunilRepositorio funil;
 
-	public ConteudosControlador(ConteudosRepositorio repositorio) {
+	public ConteudosControlador(ConteudosRepositorio repositorio, FunilRepositorio funil) {
 		this.repositorio = repositorio;
+		this.funil = funil;
 	}
 
 	/** Exemplo: /api/conteudos?inicio=2026-12-01&fim=2026-12-30&formato=reels */
@@ -41,6 +45,16 @@ public class ConteudosControlador {
 		return FORMATOS.stream()
 				.map(formato -> TopDoFormato.montar(painel(inicio, fim, formato), escolhida.get()))
 				.toList();
+	}
+
+	/** O que cada área faz agora. Exemplo: /api/plano?inicio=2026-12-01&fim=2026-12-30 */
+	@GetMapping("/api/plano")
+	public PlanoDoTime plano(@RequestParam LocalDate inicio, @RequestParam LocalDate fim) {
+		if (inicio.isAfter(fim)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Período inválido");
+		}
+		return PlanoDoTime.montar(FORMATOS.stream().map(formato -> painel(inicio, fim, formato)).toList(),
+				funil.calcular(inicio, fim, null));
 	}
 
 	private PainelDeConteudos painel(LocalDate inicio, LocalDate fim, String formato) {

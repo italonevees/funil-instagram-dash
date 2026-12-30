@@ -1,0 +1,82 @@
+/* Modo apresentação: uma tela por vez. A letra cresce com o tamanho da tela ou do projetor. */
+.apresentacao {
+  display: grid; grid-template-rows: 1fr auto; height: 100dvh;
+  font-size: clamp(16px, min(1.6vw, 2.7vh), 34px);
+}
+#telas { overflow-y: auto; }
+.tela { display: flex; flex-direction: column; min-height: 100%; padding: 2em 3em 1em; }
+.tela h1 { font-size: 2.3em; max-width: 26ch; text-wrap: balance; }
+.tela > .apoio { margin-top: 0.5em; font-size: 1em; }
+.tela .corpo { margin: auto 0; padding-top: 1em; }
+.tela .detalhe { margin: 0.15em 0 0; color: var(--texto-suave); font-size: 0.85em; }
+
+.controles {
+  display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+  border-top: 1px solid var(--linha); color: var(--texto-suave); font-size: 14px;
+}
+.controles .origem-dos-dados { flex: 1; }
+.controles a { padding: 10px 0; color: var(--texto-suave); }
+.controles button {
+  min-width: 44px; min-height: 40px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 10px;
+  background: var(--cartao); color: var(--texto); font: inherit; cursor: pointer;
+}
+.controles button:disabled { opacity: 0.4; cursor: default; }
+
+/* Resumo */
+.resumo { display: grid; grid-template-columns: 1fr 1.5fr; gap: 4em; align-items: center; }
+.resumo dl { display: grid; gap: 1.1em; margin: 0; }
+.resumo dt { color: var(--texto-suave); }
+.resumo dd { margin: 0; font-size: 2.8em; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.resumo ul { margin: 0; padding: 0; list-style: none; }
+.resumo li { padding: 0.8em 0; border-top: 1px solid var(--linha); }
+.resumo .topo { display: flex; justify-content: space-between; margin-bottom: 0.35em; }
+.resumo .topo strong { font-size: 1.25em; }
+.resumo .trilho { height: 0.9em; background: none; }
+.resumo .barra { min-width: 3px; background: var(--laranja); }
+
+/* Melhores de um formato */
+.vitrine { display: flex; gap: 1.6em; margin: 0; padding: 0; list-style: none; }
+.vitrine li { flex: none; width: min(14.5vw, 25vh); }
+.vitrine .post-li { width: min(16vw, 33vh); }
+/* Até 3 conteúdos: capa de um lado, explicação do outro */
+.vitrine.com-explicacao { gap: 2.4em; }
+.vitrine.com-explicacao li { flex: 1 1 0; display: grid; grid-template-columns: min(14.5vw, 25vh) minmax(0, 1fr); gap: 1.2em; width: auto; max-width: 34em; }
+.vitrine.com-explicacao .post-li { grid-template-columns: min(16vw, 33vh) minmax(0, 1fr); }
+.vitrine.com-explicacao h2 { margin: 0; font-size: 1.1em; }
+.vitrine.com-explicacao p:not(.destaque) { margin: 0.6em 0 0; font-size: 0.85em; }
+.vitrine .capa { align-self: start; }
+.vitrine .capa .posicao { width: 1.8em; height: 1.8em; }
+.vitrine h2 { margin-top: 0.6em; font-size: 0.95em; }
+.vitrine .destaque { margin: 0.1em 0 0; font-size: 1.5em; font-weight: 700; line-height: 1.2; }
+
+/* Replicar e evitar */
+.colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5em; }
+.colunas > section > .selo { font-size: 1.4em; }
+.colunas ul { margin: 0.6em 0 0; padding: 0; list-style: none; }
+.colunas li { display: grid; grid-template-columns: 4.6em 1fr; gap: 1.1em; align-items: center; padding: 0.6em 0; border-top: 1px solid var(--linha); }
+.colunas .capa { justify-self: center; height: 5.4em; border-radius: 6px; }
+.colunas .capa .posicao { display: none; }
+.colunas .capa .sem-imagem { padding: 6px; font-size: 10px; }
+.colunas h2, .areas h3 { font-size: 1em; }
+
+/* Ações por área */
+.areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4em; font-size: 0.86em; }
+.areas h2 { padding-bottom: 0.5em; border-bottom: 3px solid var(--azul); font-size: 1.35em; }
+.areas ul { margin: 0; padding: 0; list-style: none; }
+.areas li { padding: 0.55em 0; border-bottom: 1px solid var(--linha); }
+.areas h3 { margin: 0; line-height: 1.35; }
+.areas p { margin: 0.2em 0 0; }
+
+@media (max-width: 720px) {
+  .tela { padding: 24px 20px; }
+  .tela h1 { font-size: 1.7em; }
+  .resumo, .colunas, .areas { grid-template-columns: 1fr; gap: 28px; }
+  .areas { font-size: 1em; }
+  .vitrine { overflow-x: auto; padding-bottom: 8px; }
+  .vitrine li, .vitrine .post-li { width: 44vw; }
+  .vitrine.com-explicacao { flex-direction: column; overflow: visible; }
+  .vitrine.com-explicacao li, .vitrine.com-explicacao .post-li { grid-template-columns: 34vw minmax(0, 1fr); width: auto; }
+  .controles { flex-wrap: wrap; gap: 8px; padding: 8px 14px; }
+  .controles .origem-dos-dados { order: 1; flex: 1 0 100%; }
+  #tela-cheia { margin-left: auto; }
+}
