@@ -27,12 +27,27 @@ public class FunilControlador {
 	@GetMapping("/api/funil")
 	public List<EtapaDoFunil> funil(@RequestParam LocalDate inicio, @RequestParam LocalDate fim,
 			@RequestParam(required = false) String origem) {
+		validar(inicio, fim);
+		return repositorio.calcular(inicio, fim, filtro(origem));
+	}
+
+	/** Exemplo: /api/dias?inicio=2026-12-01&fim=2026-12-30&origem=stories */
+	@GetMapping("/api/dias")
+	public List<DiaDoFunil> dias(@RequestParam LocalDate inicio, @RequestParam LocalDate fim,
+			@RequestParam(required = false) String origem) {
+		validar(inicio, fim);
+		return repositorio.diaADia(inicio, fim, filtro(origem));
+	}
+
+	private static void validar(LocalDate inicio, LocalDate fim) {
 		if (inicio.isAfter(fim)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data de início deve vir antes da data de fim");
 		}
-		// "origem=" vazio no endereço significa "todas"
-		String filtro = (origem == null || origem.isBlank()) ? null : origem;
-		return repositorio.calcular(inicio, fim, filtro);
+	}
+
+	/** "origem=" vazio no endereço significa "todas". */
+	private static String filtro(String origem) {
+		return origem == null || origem.isBlank() ? null : origem;
 	}
 
 	@GetMapping("/api/filtros")

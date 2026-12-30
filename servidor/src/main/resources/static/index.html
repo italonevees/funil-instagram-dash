@@ -39,22 +39,31 @@
     <p class="aviso" id="mensagem" role="status" hidden></p>
 
     <div id="resultado">
-      <dl class="numeros">
-        <div class="cartao"><dt>Alcance</dt><dd id="n-alcance">–</dd><dd class="legenda">Pessoas que viram, somadas dia a dia</dd></div>
-        <div class="cartao"><dt>Leads</dt><dd id="n-leads">–</dd><dd class="legenda">Pessoas que demonstraram interesse</dd></div>
-        <div class="cartao"><dt>Vendas</dt><dd id="n-vendas">–</dd><dd class="legenda">Pessoas que compraram</dd></div>
-        <div class="cartao"><dt>Vendas a cada 100 leads</dt><dd id="n-taxa">–</dd><dd class="legenda">De cada 100 interessados, quantos compraram</dd></div>
-      </dl>
+      <div class="numeros">
+        <button type="button" class="cartao numero" data-serie="alcance" aria-pressed="true"><span class="rotulo">Alcance</span><strong id="n-alcance">–</strong><span class="legenda">Pessoas que viram, somadas dia a dia</span></button>
+        <button type="button" class="cartao numero" data-serie="leads" aria-pressed="false"><span class="rotulo">Leads</span><strong id="n-leads">–</strong><span class="legenda">Pessoas que demonstraram interesse</span></button>
+        <button type="button" class="cartao numero" data-serie="vendas" aria-pressed="false"><span class="rotulo">Vendas</span><strong id="n-vendas">–</strong><span class="legenda">Pessoas que compraram</span></button>
+        <div class="cartao numero"><span class="rotulo">Vendas a cada 100 leads</span><strong id="n-taxa">–</strong><span class="legenda">De cada 100 interessados, quantos compraram</span></div>
+      </div>
 
       <section class="cartao">
+        <h2 id="titulo-dias">Alcance, dia a dia</h2>
+        <p class="apoio">Clique em Alcance, Leads ou Vendas para trocar o gráfico.</p>
+        <div class="grafico baixo"><canvas id="grafico-dias" role="img" aria-labelledby="titulo-dias"></canvas></div>
+      </section>
+
+      <section class="cartao secao">
         <h2>Quantos passam para a próxima etapa</h2>
         <p class="apoio">A porcentagem é a parte que veio da etapa anterior. Barra curta quer dizer que muita gente parou antes de chegar ali.</p>
-        <ol class="funil" id="funil"></ol>
+        <div class="funil-e-detalhe">
+          <ol class="funil" id="funil"></ol>
+          <aside class="detalhe-da-etapa" id="detalhe-da-etapa" aria-label="Detalhe da etapa escolhida"></aside>
+        </div>
       </section>
 
       <section class="cartao secao">
         <h2>Quem é mais visto e quem mais vende</h2>
-        <p class="apoio">A parte de cada formato no alcance e nas vendas do período. Aqui aparecem sempre todos, mesmo com o filtro de formato.</p>
+        <p class="apoio">A parte de cada formato no alcance e nas vendas do período. Aqui aparecem sempre todos, mesmo com o filtro de formato. Clique em um deles para ver só o funil dele.</p>
         <div class="grafico"><canvas id="grafico-origens" role="img" aria-label="Participação de cada formato no alcance e nas vendas. Os valores estão na tabela abaixo."></canvas></div>
         <details>
           <summary>Ver os números em tabela</summary>

@@ -26,6 +26,9 @@ function desenharRotas(painel, abertas, periodo) {
     : `Sem origem conhecida: ${plural(painel.leadsSemOrigem, 'lead', 'leads')} e ${plural(painel.vendasSemOrigem, 'venda', 'vendas')}.`;
   el('resumo').textContent = `${plural(painel.leads, 'lead chegou', 'leads chegaram')} no período. As vendas são as que eles fizeram até hoje. ${semOrigem}`;
 
+  el('cartao-das-rotas').hidden = rotas.length === 0;
+  prepararMapa(rotas);
+
   const maior = Math.max(...rotas.map((r) => r.vendas), 0);
   const desenharRota = (r) => {
     const comRotulo = (rotulo, conteudo, classe) => {
@@ -52,6 +55,7 @@ function desenharRotas(painel, abertas, periodo) {
     }
     if (r.sugestao) texto.append(desenharCompromisso(r.sugestao, abertas, periodo));
     const linha = document.createElement('li');
+    linha.id = `rota-${r.formato}-${r.caminho}`;
     linha.append(criar('span', `selo ${r.situacao}`, SITUACOES[r.situacao]), texto);
     return linha;
   };

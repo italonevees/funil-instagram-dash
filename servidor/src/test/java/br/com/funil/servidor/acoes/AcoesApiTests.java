@@ -64,6 +64,7 @@ class AcoesApiTests {
 				.andExpect(jsonPath("$[?(@.chave=='caminho-stories-link')].emAberto").value(false))
 				.andExpect(jsonPath("$[?(@.chave=='bio')].resultado.estado").value("NAO_BATEU"))
 				.andExpect(jsonPath("$[?(@.chave=='chamadas')].resultado.estado").value("ACOMPANHANDO"))
+				.andExpect(jsonPath("$[?(@.chave=='chamadas')].resultado.progresso").value(70))
 				.andExpect(jsonPath("$[?(@.chave=='chamadas')].emAberto").value(true));
 	}
 

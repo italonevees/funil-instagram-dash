@@ -102,7 +102,7 @@ function telaDeDecisao(paineis) {
         criar('p', 'detalhe', `${nomeDaOrigem(FORMATOS[formato].um)} · ${analise.motivo}`),
       );
       const item = document.createElement('li');
-      item.append(desenharCapa(analise.resultado, formato, 0), texto);
+      item.append(desenharCapa(analise.resultado, formato, null), texto);
       return item;
     }));
     const outros = contar(veredito) - escolhidos.length;

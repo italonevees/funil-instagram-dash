@@ -122,6 +122,8 @@ async function prepararPagina(aoMudar) {
 
   const atalhos = [...document.querySelectorAll('[data-dias]')];
   const marcar = (escolhido) => atalhos.forEach((b) => b.setAttribute('aria-pressed', String(b === escolhido)));
+  // O período escolhido acompanha a pessoa de uma página para a outra, até ela fechar a aba.
+  const lembrar = (escolha) => { try { sessionStorage.setItem('periodo', JSON.stringify(escolha)); } catch { /* sem isso, só começa em 30 dias */ } };
   const usar = (botao) => {
     const ultimo = opcoes.ultimoDia ?? paraTexto(new Date());
     el('fim').value = ultimo;
@@ -131,11 +133,22 @@ async function prepararPagina(aoMudar) {
     marcar(botao);
   };
 
-  atalhos.forEach((botao) => botao.addEventListener('click', () => { usar(botao); aoMudar(); }));
+  atalhos.forEach((botao) => botao.addEventListener('click', () => { usar(botao); lembrar({ dias: botao.dataset.dias }); aoMudar(); }));
   for (const campo of [el('inicio'), el('fim')]) {
-    campo.addEventListener('change', () => { marcar(null); aoMudar(); });
+    campo.addEventListener('change', () => {
+      marcar(null);
+      lembrar({ inicio: el('inicio').value, fim: el('fim').value });
+      aoMudar();
+    });
   }
   el('filtros').addEventListener('submit', (evento) => evento.preventDefault());
-  usar(atalhos.find((botao) => botao.dataset.dias === '30'));
+  let lembrado = {};
+  try { lembrado = JSON.parse(sessionStorage.getItem('periodo')) ?? {}; } catch { /* começa em 30 dias */ }
+  usar(atalhos.find((botao) => botao.dataset.dias === lembrado.dias) ?? atalhos.find((botao) => botao.dataset.dias === '30'));
+  if (lembrado.inicio && lembrado.fim && lembrado.inicio <= lembrado.fim) {
+    el('inicio').value = lembrado.inicio;
+    el('fim').value = lembrado.fim;
+    marcar(null);
+  }
   return opcoes;
 }

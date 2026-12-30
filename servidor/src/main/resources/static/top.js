@@ -37,6 +37,6 @@ function desenharCapa(resultado, formato, posicao) {
   } else {
     capa.append(semImagem());
   }
-  capa.append(criar('span', 'posicao', String(posicao)));
+  if (posicao) capa.append(criar('span', 'posicao', String(posicao)));
   return capa;
 }

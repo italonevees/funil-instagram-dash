@@ -72,9 +72,13 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; }
   border: 0; border-radius: 10px; background: var(--azul); color: #0b0b0b;
   font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
-.atalhos { display: flex; gap: 6px; }
-.atalhos button { cursor: pointer; }
-.atalhos button[aria-pressed="true"] { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); font-weight: 600; }
+/* Botões de escolha: um grupo só, com a opção ativa preenchida */
+.atalhos { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao); }
+.atalhos button { min-height: 34px; border: 0; border-radius: 9px; background: none; color: var(--texto-suave); cursor: pointer; transition: background 0.15s, color 0.15s; }
+.atalhos button:hover:not(:disabled) { color: var(--texto); }
+.atalhos button[aria-pressed="true"] { background: var(--azul-claro); color: var(--texto); font-weight: 600; }
+.atalhos button:disabled { opacity: 0.4; cursor: default; }
+.atalhos .quantos { opacity: 0.7; font-weight: 400; }
 :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 
 /* Enquanto busca, os números antigos ficam na tela, só mais apagados */
@@ -83,32 +87,49 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; }
 
 .cartao { border: 1px solid var(--borda); border-radius: 14px; background: var(--cartao); padding: 20px; }
 
-/* Números principais */
+/* Números principais: três deles trocam o gráfico do dia a dia */
 .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
-.numeros .cartao { padding: 16px 18px; }
-.numeros dt { color: var(--texto-suave); font-size: 14px; }
-.numeros dd { margin: 2px 0 0; font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
-.numeros .legenda { margin-top: 4px; color: var(--texto-suave); font-size: 13px; font-weight: 400; line-height: 1.35; letter-spacing: 0; }
+.numero { display: flex; flex-direction: column; padding: 16px 18px; color: var(--texto); font: inherit; text-align: left; }
+.numero .rotulo { color: var(--texto-suave); font-size: 14px; }
+.numero strong { margin-top: 2px; font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.numero .legenda { margin-top: 4px; color: var(--texto-suave); font-size: 13px; line-height: 1.35; }
+button.numero { cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+button.numero:hover { border-color: var(--texto-suave); transform: translateY(-2px); }
+button.numero[aria-pressed="true"] { border-color: var(--azul); box-shadow: inset 0 -3px 0 var(--azul); }
+button.numero[data-serie="vendas"][aria-pressed="true"] { border-color: var(--laranja); box-shadow: inset 0 -3px 0 var(--laranja); }
 
-/* Funil: nome | volume | barra | porcentagem */
-.funil { margin: 18px 0 0; padding: 0; list-style: none; }
-.funil li {
-  display: grid;
-  grid-template-columns: 210px 76px 1fr 64px;
-  gap: 16px;
-  align-items: center;
-  min-height: 60px;
-  border-top: 1px solid var(--linha);
+/* Funil: a lista de etapas à esquerda e o detalhe da etapa escolhida à direita */
+.funil-e-detalhe { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; margin-top: 18px; }
+.funil { margin: 0; padding: 0; list-style: none; }
+.funil li + li { margin-top: 4px; }
+/* nome | volume | barra | porcentagem */
+.etapa {
+  display: grid; grid-template-columns: 170px 60px 1fr 54px; gap: 14px; align-items: center;
+  width: 100%; min-height: 58px; padding: 6px 12px; border: 1px solid transparent; border-radius: 10px;
+  background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; transition: background 0.15s;
 }
+.etapa:hover { background: rgba(255, 255, 255, 0.04); }
+.etapa[aria-pressed="true"] { border-color: var(--azul); background: rgba(51, 140, 237, 0.1); }
+.etapa .trilho, .etapa .barra { display: block; }
+.detalhe-da-etapa { align-self: start; padding: 18px; border-radius: 12px; background: var(--fundo); }
+.detalhe-da-etapa h3 { margin: 0; font-size: 18px; line-height: 1.3; }
+.detalhe-da-etapa p { margin: 8px 0 0; font-size: 14px; }
+.detalhe-da-etapa .detalhe, .detalhe-da-etapa a { color: var(--texto-suave); }
+.simulador { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.simulador label { display: block; font-weight: 600; }
+.simulador input { width: 100%; height: 28px; margin: 6px 0; accent-color: var(--laranja); cursor: pointer; }
+.simulador .ganho { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.simulador p { margin-top: 4px; font-size: 13px; }
 .funil small { display: block; color: var(--texto-suave); font-size: 13px; line-height: 1.35; }
 .funil .volume, .funil .taxa { text-align: right; font-variant-numeric: tabular-nums; }
 .funil .volume { font-weight: 600; }
 .trilho { height: 16px; border-radius: 0 4px 4px 0; background: var(--azul-claro); }
-.barra { height: 100%; border-radius: 0 4px 4px 0; background: var(--azul); transition: width 0.3s; }
+.barra { height: 100%; border-radius: 0 4px 4px 0; background: var(--azul); transition: width 0.35s ease-out; }
 .inicio { color: var(--texto-suave); font-size: 14px; }
 
 .secao { margin-top: 12px; }
 .grafico { position: relative; height: 230px; margin-top: 16px; }
+.grafico.baixo { height: 150px; }
 
 /* Tabela com todos os números do gráfico */
 details { margin-top: 12px; }
@@ -131,12 +152,48 @@ th:first-child { text-align: left; }
 .selo.TESTAR::before { content: "↻"; color: var(--amarelo); }
 .selo.EVITAR::before { content: "✕"; color: var(--vermelho); }
 
+/* O que replicar: capa | o que houve | o que fazer */
+#decisoes { margin-top: 16px; }
+#decisoes button { padding: 0 12px; font: inherit; }
+.decisoes { margin: 8px 0 0; padding: 0; list-style: none; }
+.decisoes li { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 22px; padding: 18px 0; border-top: 1px solid var(--linha); }
+.decisoes li:first-child { border-top: 0; }
+.decisoes h3 { margin: 4px 0 0; font-size: 16px; line-height: 1.35; }
+.decisoes p { margin: 4px 0 0; }
+.decisoes .detalhe { color: var(--texto-suave); font-size: 14px; }
+.decisoes .capa { align-self: start; border-radius: 8px; }
+.decisoes .capa .sem-imagem { padding: 8px; font-size: 10px; }
+.comparacao { max-width: 300px; margin-top: 10px; }
+.comparacao .trilho { position: relative; height: 8px; margin-bottom: 4px; }
+.comparacao .traco { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--texto); }
+
+/* De onde vem a venda: o mapa */
+.mapa { margin-top: 14px; }
+.mapa svg { display: block; width: 100%; }
+.mapa text { fill: var(--texto); font-size: 14px; font-weight: 600; }
+.mapa .leve { fill: var(--texto-suave); font-size: 13px; font-weight: 400; }
+.mapa .sobre { paint-order: stroke; stroke: var(--cartao); stroke-width: 5px; stroke-linejoin: round; }
+.mapa .no { fill: var(--texto-suave); }
+.mapa .rota { cursor: pointer; }
+.mapa .rota path { opacity: 0.45; transition: opacity 0.15s; }
+.mapa .chegou { fill: var(--azul); }
+.mapa .comprou { fill: var(--laranja); }
+.mapa .rota path.comprou { opacity: 0.9; }
+.mapa .parou { fill: #5a5a5a; }
+.mapa .com-foco .rota path { opacity: 0.1; }
+.mapa .com-foco .rota.ativa path { opacity: 0.95; }
+.legenda-do-mapa { min-height: 24px; margin: 12px 0 0; }
+
 /* Página de caminhos */
 .selo.AMPLIAR::before { content: "↑"; color: var(--verde); }
 .selo.MANTER::before { content: "="; color: var(--azul); }
 .selo.REVER::before { content: "!"; color: var(--amarelo); }
 .selo.AGUARDAR::before { content: "…"; color: var(--texto-suave); }
-.rotas h3 { margin: 24px 0 -4px; font-size: 20px; }
+.rotas h3 { margin: 24px 0 0; font-size: 18px; }
+.rotas .plano { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+.rotas .plano li { display: block; padding: 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo); scroll-margin: 20px; transition: border-color 0.15s; }
+.rotas .plano li:hover, .rotas .plano li:target { border-color: var(--azul); }
+.rotas .plano h4 { margin-top: 8px; }
 .rotas .numeros-da-rota { font-size: 18px; font-weight: 600; }
 .rotas .trilho { height: 10px; margin: 6px 0; background: none; }
 .rotas .barra { min-width: 2px; background: var(--laranja); }
@@ -171,6 +228,8 @@ th:first-child { text-align: left; }
   background: var(--fundo); color: var(--texto); font: inherit;
 }
 .nota { margin: 14px 0 20px; }
+.quadro .trilho { height: 8px; margin-top: 10px; border-radius: 4px; }
+.quadro .barra { border-radius: 4px; }
 .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .selo.BATEU::before { content: "✓"; color: var(--verde); }
 .selo.NAO_BATEU::before { content: "✕"; color: var(--vermelho); }
@@ -199,6 +258,16 @@ td.texto, th.texto { text-align: left; white-space: normal; min-width: 180px; }
   display: grid; place-items: center; width: 32px; height: 32px;
   border-radius: 50%; background: var(--fundo); font-weight: 700;
 }
+.capa.clicavel { cursor: pointer; }
+.top .capa { transition: transform 0.2s ease-out; }
+.top li:hover .capa { transform: translateY(-4px); }
+.top .trilho { height: 6px; margin: 6px 0; }
+.top .barra { background: var(--laranja); }
+.top.com-explicacao { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; }
+.top.com-explicacao li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; max-width: 560px; }
+.top.com-explicacao .capa { align-self: start; }
+.top.com-explicacao h3 { margin-top: 0; }
+.top .explicacao { margin: 8px 0 0; font-size: 14px; }
 .top h3 { margin: 10px 0 0; font-size: 15px; line-height: 1.35; }
 .top .destaque { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
 .top .detalhe { margin: 2px 0 0; color: var(--texto-suave); font-size: 13px; }
@@ -217,9 +286,18 @@ td.texto, th.texto { text-align: left; white-space: normal; min-width: 180px; }
   /* No celular, as capas passam para o lado com o dedo */
   .top { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 44%; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
   .top li { scroll-snap-align: start; }
-  .filtros .atalhos { flex-wrap: wrap; }
-  .funil li { grid-template-columns: 1fr auto auto; gap: 4px 14px; padding: 12px 0; }
-  .funil .medida { grid-column: 1 / -1; grid-row: 2; }
+  .funil-e-detalhe { grid-template-columns: minmax(0, 1fr); }
+  .etapa { grid-template-columns: 1fr auto auto; gap: 6px 14px; padding: 10px; }
+  .etapa .medida { grid-column: 1 / -1; grid-row: 2; }
+  .decisoes li { grid-template-columns: 60px minmax(0, 1fr); }
+  .decisoes li > div:last-child { grid-column: 2; }
+  .top.com-explicacao { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+  .top.com-explicacao li { grid-template-columns: 110px minmax(0, 1fr); }
 }
+
+/* Sugestões do Plano do time, em cartões lado a lado */
+#sugestoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; margin-top: 16px; }
+#sugestoes li { display: block; padding: 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo); }
+#sugestoes li > :first-child { color: var(--texto-suave); font-size: 13px; font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

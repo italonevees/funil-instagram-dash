@@ -72,4 +72,26 @@ class FunilApiTests {
 				.andExpect(jsonPath("$.dadosDeExemplo").value(true));
 	}
 
+	@Test
+	void osDiasSomamOMesmoQueOFunil() throws Exception {
+		String corpo = api.perform(get("/api/dias?inicio=2026-12-01&fim=2026-12-30")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(30))
+				.andReturn().getResponse().getContentAsString();
+		org.assertj.core.api.Assertions.assertThat(somar(corpo, "alcance")).isEqualTo(48128);
+		org.assertj.core.api.Assertions.assertThat(somar(corpo, "leads")).isEqualTo(132);
+		org.assertj.core.api.Assertions.assertThat(somar(corpo, "vendas")).isEqualTo(21);
+	}
+
+	@Test
+	void osDiasNuncaPassamDoQueTemDados() throws Exception {
+		api.perform(get("/api/dias?inicio=0001-01-01&fim=9999-01-01")).andExpect(jsonPath("$.length()").value(30));
+		api.perform(get("/api/dias?inicio=2025-01-01&fim=2025-01-31")).andExpect(jsonPath("$.length()").value(0));
+		api.perform(get("/api/dias?inicio=2026-12-30&fim=2026-12-01")).andExpect(status().isBadRequest());
+	}
+
+	private static int somar(String json, String campo) {
+		java.util.List<Integer> valores = com.jayway.jsonpath.JsonPath.read(json, "$[*]." + campo);
+		return valores.stream().mapToInt(Integer::intValue).sum();
+	}
+
 }

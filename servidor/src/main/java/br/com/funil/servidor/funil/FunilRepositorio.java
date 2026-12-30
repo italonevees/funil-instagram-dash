@@ -16,10 +16,13 @@ public class FunilRepositorio {
 
 	private final JdbcClient banco;
 	private final String consulta;
+	private final String consultaDiaria;
 
-	public FunilRepositorio(JdbcClient banco, @Value("classpath:sql/funil.sql") Resource arquivo) throws IOException {
+	public FunilRepositorio(JdbcClient banco, @Value("classpath:sql/funil.sql") Resource arquivo,
+			@Value("classpath:sql/dia_a_dia.sql") Resource arquivoDiario) throws IOException {
 		this.banco = banco;
 		this.consulta = arquivo.getContentAsString(StandardCharsets.UTF_8);
+		this.consultaDiaria = arquivoDiario.getContentAsString(StandardCharsets.UTF_8);
 	}
 
 	/** @param origem reels, stories, post... ou null para todas */
@@ -32,6 +35,11 @@ public class FunilRepositorio {
 				.param("origem", origem)
 				.query(EtapaDoFunil.class)
 				.list();
+	}
+
+	public List<DiaDoFunil> diaADia(LocalDate inicio, LocalDate fim, String origem) {
+		return banco.sql(consultaDiaria).param("inicio", inicio).param("fim", fim).param("origem", origem)
+				.query(DiaDoFunil.class).list();
 	}
 
 	/** As origens que aparecem nos dados, em ordem alfabética. */

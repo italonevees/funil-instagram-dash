@@ -57,6 +57,16 @@ function desenharResultado(acao) {
   if (resultado.depois) numeros.append(criar('dt', '', 'Depois'), criar('dd', '', resultado.depois));
   partes.push(numeros);
   if (acao.conteudo) partes.push(criar('p', 'detalhe', `Conteúdo novo: ${acao.conteudo}`));
+  if (resultado.progresso !== null) {
+    const trilho = criar('div', 'trilho');
+    const barra = criar('div', 'barra');
+    barra.style.width = `${resultado.progresso}%`;
+    trilho.setAttribute('role', 'progressbar');
+    trilho.setAttribute('aria-label', 'Dados que já chegaram');
+    trilho.setAttribute('aria-valuenow', String(resultado.progresso));
+    trilho.append(barra);
+    partes.push(trilho);
+  }
   if (resultado.explicacao) partes.push(criar('p', 'detalhe', resultado.explicacao));
   if (resultado.proximoPasso) {
     const passo = criar('p');
