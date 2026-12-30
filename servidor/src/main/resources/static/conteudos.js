@@ -1,14 +1,13 @@
 // Página de conteúdos: número -> porquê -> ação -> meta.
 // A decisão é tomada no servidor (AnalisadorDeConteudos.java); aqui só desenhamos.
 
-const NOME_DO_FORMATO = { reels: 'reels', post: 'posts', stories: 'stories' };
 const NOME_DA_DIMENSAO = { tema: 'Tema', gancho: 'Gancho', chamada: 'Chamada' };
 
 // Cada formato mostra só o que o Instagram informa sobre ele.
 const COLUNAS = {
-  reels: [['alcance', 'Alcance'], ['pulosPct', 'Pulou em 3 s'], ['compartilhamentos', 'Compart.'],
+  reels: [['alcance', 'Alcance'], ['pulosPct', 'Pularam em 3 s'], ['compartilhamentos', 'Compartilhamentos'],
     ['salvamentos', 'Salvos'], ['cliques', 'Cliques no link'], ['seguidores', 'Seguidores (estimativa)']],
-  post: [['alcance', 'Alcance'], ['compartilhamentos', 'Compart.'], ['salvamentos', 'Salvos'],
+  post: [['alcance', 'Alcance'], ['compartilhamentos', 'Compartilhamentos'], ['salvamentos', 'Salvos'],
     ['visitasPerfil', 'Visitas ao perfil'], ['cliques', 'Cliques no link'], ['seguidores', 'Seguidores']],
   stories: [['alcance', 'Alcance'], ['saidas', 'Saídas'], ['respostas', 'Respostas'],
     ['toquesLink', 'Toques no link'], ['visitasPerfil', 'Visitas ao perfil'], ['seguidores', 'Seguidores']],
@@ -17,13 +16,13 @@ const COLUNAS = {
 let formato = 'reels';
 let ultimoPedido = 0;
 
-function desenharPlano(painel) {
+function desenharPlano(painel, abertas, periodo) {
   const { conteudos, cobertura } = painel;
   const vendas = conteudos.reduce((soma, c) => soma + c.resultado.vendas, 0);
   const semDono = cobertura.leads - cobertura.identificados;
   el('resumo').textContent =
     `${plural(conteudos.length, 'conteúdo publicado', 'conteúdos publicados')}, ${plural(vendas, 'venda', 'vendas')}. `
-    + `Normal dos ${NOME_DO_FORMATO[painel.formato]}: ${decimal.format(painel.leadsPorMilNormal)} leads a cada mil de alcance.`
+    + `Média dos ${FORMATOS[painel.formato].varios}: ${decimal.format(painel.leadsPorMilNormal)} leads a cada mil de alcance.`
     + (semDono > 0 ? ` ${plural(semDono, 'lead do período não tem', 'leads do período não têm')} conteúdo identificado.` : '');
 
   el('plano').replaceChildren(...conteudos.map((c) => {
@@ -40,6 +39,7 @@ function desenharPlano(painel) {
       comRotulo('O que fazer', c.acao),
       comRotulo('Meta', c.meta, 'detalhe'),
     );
+    if (c.sugestao) texto.append(desenharCompromisso(c.sugestao, abertas, periodo));
     linha.append(criar('span', `selo ${c.veredito}`, NOME_DO_VEREDITO[c.veredito]), texto);
     return linha;
   }));
@@ -108,13 +108,15 @@ async function atualizar() {
   const pedido = ++ultimoPedido;
   el('resultado').classList.add('carregando');
   try {
-    const painel = await buscar(`/api/conteudos?${new URLSearchParams({ inicio, fim, formato })}`);
+    const [painel, abertas] = await Promise.all([
+      buscar(`/api/conteudos?${new URLSearchParams({ inicio, fim, formato })}`), chavesEmAberto(),
+    ]);
     if (pedido !== ultimoPedido) return; // já existe um pedido mais novo
     const vazio = painel.conteudos.length === 0;
     el('resultado').hidden = vazio;
     mostrarMensagem(vazio ? `Nenhum conteúdo deste formato foi publicado no período.` : '');
     if (vazio) return;
-    desenharPlano(painel);
+    desenharPlano(painel, abertas, { inicio, fim });
     desenharPadroes(painel.padroes);
     desenharTabela(painel);
   } catch (erro) {

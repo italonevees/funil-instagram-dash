@@ -1,5 +1,14 @@
 // Página do funil. Caminho dos dados: filtros -> buscar na API -> desenhar na tela.
-// As funções usadas pelas duas páginas ficam em comum.js.
+// As funções usadas por todas as páginas ficam em comum.js.
+
+const O_QUE_E = {
+  alcance: 'Viram o conteúdo',
+  visita_perfil: 'Entraram no perfil',
+  clique_link: 'Tocaram no link',
+  lead: 'Demonstraram interesse',
+  conversa: 'Falaram com a equipe',
+  venda: 'Compraram',
+};
 
 // A mesma fonte do resto da página
 Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -33,6 +42,8 @@ function desenharFunil(funil) {
   const linhas = funil.map((etapa, posicao) => {
     const linha = document.createElement('li');
     const medida = criar('div', 'medida');
+    const nome = criar('span', 'nome', etapa.nome);
+    nome.append(criar('small', '', O_QUE_E[etapa.etapa]));
 
     if (posicao === 0) {
       medida.append(criar('span', 'inicio', 'Início do funil'));
@@ -47,7 +58,7 @@ function desenharFunil(funil) {
     }
 
     linha.append(
-      criar('span', 'nome', etapa.nome),
+      nome,
       criar('span', 'volume', numero.format(etapa.volume)),
       medida,
       criar('span', 'taxa', posicao === 0 ? '' : porcento(etapa.conversaoPct)),
@@ -71,7 +82,7 @@ function desenharOrigens(funis) {
   });
 
   const dados = {
-    labels: funis.map((f) => nomeDaOrigem(f.origem)),
+    labels: funis.map((f) => tituloDoFormato(f.origem)),
     datasets: [serie('Parte do alcance', 'alcance', cor('--azul')), serie('Parte das vendas', 'venda', cor('--laranja'))],
   };
   const opcoesDoGrafico = {
@@ -109,8 +120,8 @@ function desenharTabela(funis) {
   const cabecalho = document.createElement('thead');
   const corpo = document.createElement('tbody');
   if (funis.length > 0) {
-    cabecalho.append(linhaDe(['Origem', ...funis[0].funil.map((e) => e.nome)], 'th'));
-    corpo.append(...funis.map((f) => linhaDe([nomeDaOrigem(f.origem), ...f.funil.map((e) => numero.format(e.volume))], 'td')));
+    cabecalho.append(linhaDe(['Formato', ...funis[0].funil.map((e) => e.nome)], 'th'));
+    corpo.append(...funis.map((f) => linhaDe([tituloDoFormato(f.origem), ...f.funil.map((e) => numero.format(e.volume))], 'td')));
   }
   el('tabela-origens').replaceChildren(cabecalho, corpo);
 }
@@ -151,7 +162,7 @@ async function atualizar() {
 async function iniciar() {
   opcoes = await prepararPagina(atualizar);
   if (!opcoes) return;
-  el('origem').append(...opcoes.origens.map((origem) => new Option(nomeDaOrigem(origem), origem)));
+  el('origem').append(...opcoes.origens.map((origem) => new Option(tituloDoFormato(origem), origem)));
   el('origem').addEventListener('change', atualizar);
   atualizar();
 }

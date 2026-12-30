@@ -8,7 +8,7 @@ begin
     end if;
 end $$;
 
-truncate cliques, eventos, totais_diarios, metricas_conteudo, conteudos, seguidores_diarios restart identity;
+truncate acoes, cliques, eventos, totais_diarios, metricas_conteudo, conteudos, seguidores_diarios restart identity;
 
 -- Topo do funil: um total por dia, origem e etapa.
 -- "variacao" faz os números subirem e descerem um pouco a cada dia.
@@ -147,3 +147,32 @@ union all
 select pessoa, origem, 'conversa', virou_lead_em + interval '1 day', null, null from pessoas where i <= conversas
 union all
 select pessoa, origem, 'venda', virou_lead_em + interval '3 days', null, null from pessoas where i <= vendas;
+
+-- Ações que o time fictício assumiu em 10/12, com os textos e números que o dash mostrava naquele dia.
+insert into acoes (chave, area, fazer, porque, meta, medida, formato, caminho, conteudo_base, antes_parte, antes_total,
+                   meta_parte, meta_total, meta_vendas, situacao, criada_em, feita_em)
+select a.chave || coalesce(c.id::text, ''), a.area, a.fazer, a.porque, a.meta, a.medida, a.formato, a.caminho, c.id,
+       a.antes_parte, a.antes_total, a.meta_parte, a.meta_total, a.meta_vendas, a.situacao,
+       timestamp '2026-12-10 18:00' at time zone 'America/Sao_Paulo',
+       a.feita_em at time zone 'America/Sao_Paulo'
+from (values
+    ('caminho-stories-link', 'Social media', 'Colocar o link com código em mais stories.',
+     'De cada 100 leads, 27 compram. Nos outros caminhos dos stories, 19.', 'Pelo menos 3 vendas nos próximos 11 leads.',
+     'VENDAS_DO_CAMINHO', 'stories', 'link', null, 3, 11, 3, 11, 0, 'FEITA', timestamp '2026-12-11 09:00'),
+    ('bio', 'Perfil e páginas', 'Na bio, dizer em uma frase o que a pessoa ganha ao tocar no link.',
+     'De cada 100 visitas ao perfil, 14 viram clique no link.',
+     'Chegar a 17 cliques a cada 100 visitas, nas próximas 1.000 visitas.',
+     'CLIQUES_DA_BIO', null, null, null, 180, 1315, 170, 1000, 0, 'FEITA', timestamp '2026-12-12 10:00'),
+    ('chamadas', 'Copy', 'Terminar todo conteúdo com uma chamada: palavra-chave ou link.',
+     '4 conteúdos saíram sem chamada e trouxeram 2 leads e nenhuma venda.', 'Nenhum sem chamada nos próximos 10 conteúdos.',
+     'CHAMADAS', null, null, null, 7, 11, 10, 10, 0, 'FEITA', timestamp '2026-12-18 15:00'),
+    ('refazer-', 'Social media', 'Publicar outro reel na linha de “Como responder ''tá caro''”.',
+     'Trouxe 1,7 vez a média de leads e 1 venda.', 'Pelo menos 6 leads e 1 venda, com um alcance parecido.',
+     'CONTEUDO_NOVO', 'reels', null, 'Como responder "tá caro"', 6, 1500, 6, 1200, 1, 'FAZENDO', null),
+    ('pagina', 'Perfil e páginas', 'Na página do link, deixar um só pedido principal, visível sem rolar.',
+     'Para cada 100 cliques entram 33 leads, já contando os que chegam por palavra-chave.',
+     'Chegar a 40 leads a cada 100 cliques, nos próximos 200 cliques.',
+     'LEADS_DA_PAGINA', null, null, null, 59, 180, 80, 200, 0, 'A_FAZER', null)
+) as a (chave, area, fazer, porque, meta, medida, formato, caminho, base, antes_parte, antes_total,
+        meta_parte, meta_total, meta_vendas, situacao, feita_em)
+left join conteudos c on c.titulo = a.base;

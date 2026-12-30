@@ -60,12 +60,17 @@
 .colunas h2, .areas h3 { font-size: 1em; }
 
 /* Ações por área */
-.areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4em; font-size: 0.86em; }
+.areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4em; font-size: 0.82em; }
 .areas h2 { padding-bottom: 0.5em; border-bottom: 3px solid var(--azul); font-size: 1.35em; }
 .areas ul { margin: 0; padding: 0; list-style: none; }
 .areas li { padding: 0.55em 0; border-bottom: 1px solid var(--linha); }
 .areas h3 { margin: 0; line-height: 1.35; }
 .areas p { margin: 0.2em 0 0; }
+/* O botão fica na mesma linha da meta, para a tela não precisar rolar */
+.areas .meta, .areas .compromisso { display: inline; }
+.areas .compromisso { margin-left: 0.6em; white-space: nowrap; }
+.areas .compromisso a, .areas .compromisso button { font-size: 0.9em; }
+.areas .botao-leve { min-height: 0; padding: 0 0.7em; }
 
 @media (max-width: 720px) {
   .tela { padding: 24px 20px; }

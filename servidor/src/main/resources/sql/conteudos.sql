@@ -42,11 +42,11 @@ estimativa as (
     group by a.conteudo_id
 ),
 
--- A venda é creditada ao conteúdo que trouxe a pessoa como lead.
+-- A venda é do último conteúdo que trouxe a pessoa antes da compra (V6__creditar_vendas.sql).
 resultado as (
     select l.conteudo_id, count(distinct l.pessoa) as leads, count(distinct v.pessoa) as vendas
     from eventos l
-    left join eventos v on v.pessoa = l.pessoa and v.etapa = 'venda'
+    left join vendas_creditadas v on v.lead_id = l.id
     where l.etapa = 'lead' and l.conteudo_id is not null
     group by l.conteudo_id
 )

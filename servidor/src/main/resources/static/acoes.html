@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano do time · Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html"><strong>Funil de vendas</strong><span>Onde as pessoas param antes de comprar</span></a>
+      <a href="top5.html"><strong>Melhores conteúdos</strong><span>Os 5 melhores reels, posts e stories</span></a>
+      <a href="conteudos.html"><strong>O que replicar</strong><span>O que repetir, testar ou evitar</span></a>
+      <a href="caminhos.html"><strong>De onde vem a venda</strong><span>Link, direct ou bio: qual vende mais</span></a>
+      <a href="acoes.html" aria-current="page"><strong>Plano do time</strong><span>O que fazer e o que já funcionou</span></a>
+    </nav>
+    <header>
+      <h1>O que fazer agora e o que já funcionou</h1>
+      <p class="apoio">Escolha uma sugestão, faça e marque como feita. O dash compara o antes com o depois e diz se a meta foi batida.</p>
+      <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estas ações e números são inventados e não representam um perfil real.</p>
+    </header>
+
+    <div class="filtros">
+      <div class="atalhos" id="areas" role="group" aria-label="Área">
+        <button type="button" data-area="" aria-pressed="true">Todas</button>
+        <button type="button" data-area="Social media" aria-pressed="false">Social media</button>
+        <button type="button" data-area="Copy" aria-pressed="false">Copy</button>
+        <button type="button" data-area="Perfil e páginas" aria-pressed="false">Perfil e páginas</button>
+      </div>
+    </div>
+
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+
+    <div id="resultado" hidden>
+      <div class="quadro" id="quadro"></div>
+      <p class="apoio nota">Comparar antes e depois é uma pista, não uma prova: outras coisas também podem ter influenciado.</p>
+
+      <section class="cartao secao">
+        <h2>Sugestões para escolher</h2>
+        <p class="apoio" id="periodo"></p>
+        <ul class="plano" id="sugestoes"></ul>
+      </section>
+    </div>
+  </main>
+  <script src="comum.js"></script>
+  <script src="acoes.js"></script>
+</body>
+</html>

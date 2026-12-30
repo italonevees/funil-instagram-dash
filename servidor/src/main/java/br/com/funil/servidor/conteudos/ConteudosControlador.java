@@ -2,6 +2,8 @@ package br.com.funil.servidor.conteudos;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,10 +11,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.funil.servidor.acoes.FonteDeSugestoes;
+import br.com.funil.servidor.acoes.Sugestao;
+import br.com.funil.servidor.conteudos.PainelDeConteudos.Analise;
 import br.com.funil.servidor.funil.FunilRepositorio;
 
 @RestController
-public class ConteudosControlador {
+public class ConteudosControlador implements FonteDeSugestoes {
 
 	private static final List<String> FORMATOS = List.of("reels", "post", "stories");
 
@@ -55,6 +60,16 @@ public class ConteudosControlador {
 		}
 		return PlanoDoTime.montar(FORMATOS.stream().map(formato -> painel(inicio, fim, formato)).toList(),
 				funil.calcular(inicio, fim, null));
+	}
+
+	/** Tudo o que o plano do time e a página de conteúdos recomendam. */
+	@Override
+	public List<Sugestao> sugestoes(LocalDate inicio, LocalDate fim) {
+		return Stream.concat(
+				plano(inicio, fim).areas().stream().flatMap(area -> area.acoes().stream()),
+				FORMATOS.stream().flatMap(formato -> painel(inicio, fim, formato).conteudos().stream())
+						.map(Analise::sugestao).filter(Objects::nonNull))
+				.toList();
 	}
 
 	private PainelDeConteudos painel(LocalDate inicio, LocalDate fim, String formato) {

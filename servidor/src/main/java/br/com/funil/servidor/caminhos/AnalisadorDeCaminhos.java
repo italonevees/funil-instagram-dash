@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import br.com.funil.servidor.acoes.Medida;
+import br.com.funil.servidor.acoes.Sugestao;
 import br.com.funil.servidor.caminhos.PainelDeCaminhos.Destaque;
 import br.com.funil.servidor.caminhos.PainelDeCaminhos.Resultado;
 import br.com.funil.servidor.caminhos.PainelDeCaminhos.Rota;
@@ -60,7 +62,7 @@ final class AnalisadorDeCaminhos {
 			String meta = media == 0 ? "Chegar à primeira venda."
 					: "Chegar a %d leads por este caminho.".formatted(paraCima(MINIMO_DE_VENDAS_ESPERADAS / media));
 			return rota(r, taxa, Situacao.AGUARDAR, "Ainda são poucos leads para concluir.",
-					"Continuar usando antes de decidir.", meta, destaques);
+					"Continuar usando antes de decidir.", meta, destaques, null);
 		}
 
 		String comparacao = outrosLeads == 0 ? "É o único caminho usado nos %s.".formatted(formato)
@@ -73,7 +75,7 @@ final class AnalisadorDeCaminhos {
 				case BIO -> "Chamar para o link da bio em mais %s.";
 			};
 			return rota(r, taxa, Situacao.AMPLIAR, comparacao, acao.formatted(formato), meta(r.vendas(), r.leads()),
-					destaques);
+					destaques, medida(r, Medida.SOCIAL_MEDIA, r.vendas()));
 		}
 		if (outrosLeads > 0 && taxa <= outros / DIFERENCA_QUE_IMPORTA) {
 			String acao = switch (caminho) {
@@ -81,16 +83,26 @@ final class AnalisadorDeCaminhos {
 				case DIRECT -> "Rever as mensagens e a oferta enviadas no direct.";
 				case BIO -> "Rever a frase da bio e a página do link.";
 			};
-			return rota(r, taxa, Situacao.REVER, comparacao, acao, meta(paraCima(outros * r.leads()), r.leads()), destaques);
+			long metaDeVendas = paraCima(outros * r.leads());
+			return rota(r, taxa, Situacao.REVER, comparacao, acao, meta(metaDeVendas, r.leads()), destaques,
+					medida(r, caminho == Caminho.DIRECT ? Medida.COPY : Medida.PERFIL_E_PAGINAS, metaDeVendas));
 		}
 		return rota(r, taxa, Situacao.MANTER, comparacao, "Manter e mudar uma coisa por vez.",
-				meta(r.vendas(), r.leads()), destaques);
+				meta(r.vendas(), r.leads()), destaques, null);
 	}
 
 	private static Rota rota(Resultado r, double taxa, Situacao situacao, String motivo, String acao, String meta,
-			List<Destaque> destaques) {
+			List<Destaque> destaques, Medida medida) {
+		var sugestao = medida == null ? null
+				: new Sugestao(situacao == Situacao.REVER
+						? "Para quem vem dos %s: %s".formatted(PLURAL.get(r.formato()), acao.replaceFirst("Rever", "rever"))
+						: acao, motivo, meta, medida);
 		return new Rota(r.formato(), r.caminho(), r.leads(), r.vendas(), 100 * taxa, situacao, motivo, acao, meta,
-				destaques);
+				destaques, sugestao);
+	}
+
+	private static Medida medida(Resultado r, String area, long metaDeVendas) {
+		return Medida.vendasDoCaminho(area, r.formato(), r.caminho(), r.vendas(), r.leads(), metaDeVendas);
 	}
 
 	private static String meta(long vendas, long leads) {

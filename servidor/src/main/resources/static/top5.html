@@ -3,21 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Top 5 · Funil do Instagram</title>
+  <title>Melhores conteúdos · Instagram</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
   <main class="pagina">
     <nav class="menu" aria-label="Páginas">
-      <a href="index.html">Funil</a>
-      <a href="top5.html" aria-current="page">Top 5</a>
-      <a href="conteudos.html">Conteúdos</a>
-      <a href="caminhos.html">Caminhos</a>
+      <a href="index.html"><strong>Funil de vendas</strong><span>Onde as pessoas param antes de comprar</span></a>
+      <a href="top5.html" aria-current="page"><strong>Melhores conteúdos</strong><span>Os 5 melhores reels, posts e stories</span></a>
+      <a href="conteudos.html"><strong>O que replicar</strong><span>O que repetir, testar ou evitar</span></a>
+      <a href="caminhos.html"><strong>De onde vem a venda</strong><span>Link, direct ou bio: qual vende mais</span></a>
+      <a href="acoes.html"><strong>Plano do time</strong><span>O que fazer e o que já funcionou</span></a>
     </nav>
     <header>
-      <h1>Os 5 melhores de cada formato</h1>
-      <p class="apoio">Cada conteúdo comparado só com os do mesmo formato. Em cada capa, veja o que fazer e a meta.</p>
+      <div class="titulo-com-botao">
+        <h1>Os 5 melhores reels, posts e stories</h1>
+        <a class="botao" id="apresentar" href="apresentacao.html">Apresentar ao time</a>
+      </div>
+      <p class="apoio">Escolha se quer ver quem trouxe mais vendas, leads, cliques ou alcance. Cada conteúdo concorre só com os do mesmo formato.</p>
       <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes conteúdos e números são inventados e não representam um perfil real.</p>
     </header>
 
@@ -35,7 +39,6 @@
       </div>
       <label>Publicados de <input type="date" id="inicio" required></label>
       <label>Até <input type="date" id="fim" required></label>
-      <a class="botao" id="apresentar" href="apresentacao.html">Apresentar</a>
     </form>
 
     <p class="aviso" id="mensagem" role="status" hidden></p>

@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Funil do Instagram</title>
+  <title>Funil de vendas · Instagram</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
   <main class="pagina">
     <nav class="menu" aria-label="Páginas">
-      <a href="index.html" aria-current="page">Funil</a>
-      <a href="top5.html">Top 5</a>
-      <a href="conteudos.html">Conteúdos</a>
-      <a href="caminhos.html">Caminhos</a>
+      <a href="index.html" aria-current="page"><strong>Funil de vendas</strong><span>Onde as pessoas param antes de comprar</span></a>
+      <a href="top5.html"><strong>Melhores conteúdos</strong><span>Os 5 melhores reels, posts e stories</span></a>
+      <a href="conteudos.html"><strong>O que replicar</strong><span>O que repetir, testar ou evitar</span></a>
+      <a href="caminhos.html"><strong>De onde vem a venda</strong><span>Link, direct ou bio: qual vende mais</span></a>
+      <a href="acoes.html"><strong>Plano do time</strong><span>O que fazer e o que já funcionou</span></a>
     </nav>
     <header>
-      <h1>Funil do Instagram</h1>
-      <p class="apoio">Em qual etapa as pessoas param antes de comprar</p>
+      <h1>Onde as pessoas param antes de comprar</h1>
+      <p class="apoio">O caminho de quem vê um conteúdo no Instagram até a compra, em seis etapas. A cada etapa, menos gente continua.</p>
       <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes números são inventados e não representam um perfil real.</p>
     </header>
 
@@ -30,8 +31,8 @@
       </div>
       <label>De <input type="date" id="inicio" required></label>
       <label>Até <input type="date" id="fim" required></label>
-      <label>Origem
-        <select id="origem"><option value="">Todas</option></select>
+      <label>Formato
+        <select id="origem"><option value="">Todos</option></select>
       </label>
     </form>
 
@@ -39,22 +40,22 @@
 
     <div id="resultado">
       <dl class="numeros">
-        <div class="cartao"><dt>Alcance</dt><dd id="n-alcance">–</dd></div>
-        <div class="cartao"><dt>Leads</dt><dd id="n-leads">–</dd></div>
-        <div class="cartao"><dt>Vendas</dt><dd id="n-vendas">–</dd></div>
-        <div class="cartao"><dt>Vendas a cada 100 leads</dt><dd id="n-taxa">–</dd></div>
+        <div class="cartao"><dt>Alcance</dt><dd id="n-alcance">–</dd><dd class="legenda">Pessoas que viram, somadas dia a dia</dd></div>
+        <div class="cartao"><dt>Leads</dt><dd id="n-leads">–</dd><dd class="legenda">Pessoas que demonstraram interesse</dd></div>
+        <div class="cartao"><dt>Vendas</dt><dd id="n-vendas">–</dd><dd class="legenda">Pessoas que compraram</dd></div>
+        <div class="cartao"><dt>Vendas a cada 100 leads</dt><dd id="n-taxa">–</dd><dd class="legenda">De cada 100 interessados, quantos compraram</dd></div>
       </dl>
 
       <section class="cartao">
         <h2>Quantos passam para a próxima etapa</h2>
-        <p class="apoio">A barra mostra a parte que veio da etapa anterior</p>
+        <p class="apoio">A porcentagem é a parte que veio da etapa anterior. Barra curta quer dizer que muita gente parou antes de chegar ali.</p>
         <ol class="funil" id="funil"></ol>
       </section>
 
       <section class="cartao secao">
-        <h2>Quem traz alcance e quem traz venda</h2>
-        <p class="apoio">Participação de cada origem no total do período. Este gráfico sempre compara todas.</p>
-        <div class="grafico"><canvas id="grafico-origens" role="img" aria-label="Participação de cada origem no alcance e nas vendas. Os valores estão na tabela abaixo."></canvas></div>
+        <h2>Quem é mais visto e quem mais vende</h2>
+        <p class="apoio">A parte de cada formato no alcance e nas vendas do período. Aqui aparecem sempre todos, mesmo com o filtro de formato.</p>
+        <div class="grafico"><canvas id="grafico-origens" role="img" aria-label="Participação de cada formato no alcance e nas vendas. Os valores estão na tabela abaixo."></canvas></div>
         <details>
           <summary>Ver os números em tabela</summary>
           <div class="rolagem"><table id="tabela-origens"></table></div>

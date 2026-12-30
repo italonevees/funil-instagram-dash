@@ -108,29 +108,30 @@ function telaDeDecisao(paineis) {
     const outros = contar(veredito) - escolhidos.length;
     secao.append(criar('span', `selo ${veredito}`, nome), lista);
     if (escolhidos.length === 0) secao.append(criar('p', 'detalhe', vazio));
-    if (outros > 0) secao.append(criar('p', 'detalhe', `E mais ${numero.format(outros)} na página Conteúdos.`));
+    if (outros > 0) secao.append(criar('p', 'detalhe', `E mais ${numero.format(outros)} na página O que replicar.`));
     return secao;
   };
   const corpo = criar('div', 'colunas');
   corpo.append(
     coluna('REPLICAR', 'Replicar', 0, 'Nenhum conteúdo se destacou o bastante no período.'),
-    coluna('EVITAR', 'Evitar', -1, 'Nenhum conteúdo ficou muito abaixo do normal.'),
+    coluna('EVITAR', 'Evitar', -1, 'Nenhum conteúdo ficou muito abaixo da média.'),
   );
-  return montarTela('O que replicar e o que evitar', 'Um exemplo de cada formato, comparado com o normal dele', corpo);
+  return montarTela('O que replicar e o que evitar', 'Um exemplo de cada formato, comparado com a média dele', corpo);
 }
 
 // ---------- 6. Ações por área ----------
 
-function telaDeAcoes(plano) {
+function telaDeAcoes(plano, abertas, periodo) {
   const areas = plano.areas.filter((area) => area.acoes.length > 0);
   const corpo = criar('div', 'areas');
   corpo.append(...areas.map((area) => {
     const lista = document.createElement('ul');
     lista.append(...area.acoes.map((acao) => {
-      const meta = document.createElement('p');
+      const meta = criar('p', 'meta');
       meta.append(criar('strong', '', 'Meta: '), acao.meta);
       const item = document.createElement('li');
-      item.append(criar('h3', '', acao.fazer), criar('p', 'detalhe', acao.porque), meta);
+      item.append(criar('h3', '', acao.fazer), criar('p', 'detalhe', acao.porque), meta,
+        desenharCompromisso(acao, abertas, periodo));
       return item;
     }));
     const secao = document.createElement('section');
@@ -189,7 +190,7 @@ async function iniciar() {
     el('periodo').textContent = `${dataCurta(inicio)} a ${dataCurta(fim)}`;
 
     const periodo = new URLSearchParams({ inicio, fim });
-    const [funil, porOrigem, tops, paineis, plano] = await Promise.all([
+    const [funil, porOrigem, tops, paineis, plano, abertas] = await Promise.all([
       buscar(`/api/funil?${periodo}`),
       Promise.all(opcoes.origens.map(async (origem) => ({
         origem, funil: await buscar(`/api/funil?${periodo}&${new URLSearchParams({ origem })}`),
@@ -197,12 +198,13 @@ async function iniciar() {
       buscar(`/api/top?${periodo}&ordem=${ordem}`),
       Promise.all(Object.keys(FORMATOS).map((formato) => buscar(`/api/conteudos?${periodo}&formato=${formato}`))),
       buscar(`/api/plano?${periodo}`),
+      chavesEmAberto(),
     ]);
     telas = [
       telaDeResumo(funil, porOrigem),
       ...tops.map((top) => telaDoFormato(top, ordem)),
       telaDeDecisao(paineis),
-      telaDeAcoes(plano),
+      telaDeAcoes(plano, abertas, { inicio, fim }),
     ];
     el('telas').append(...telas);
     irPara((Number(location.hash.slice(1)) || 1) - 1);

@@ -3,6 +3,7 @@ package br.com.funil.servidor.caminhos;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,10 +19,13 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import br.com.funil.servidor.acoes.FonteDeSugestoes;
+import br.com.funil.servidor.acoes.Sugestao;
 import br.com.funil.servidor.caminhos.PainelDeCaminhos.LinkPronto;
+import br.com.funil.servidor.caminhos.PainelDeCaminhos.Rota;
 
 @RestController
-public class CaminhosControlador {
+public class CaminhosControlador implements FonteDeSugestoes {
 
 	/** Programas que abrem o link só para montar a prévia da mensagem. Não são pessoas clicando. */
 	private static final Pattern ROBOS = Pattern.compile("bot|crawler|spider|facebookexternalhit|preview",
@@ -43,6 +47,11 @@ public class CaminhosControlador {
 	public PainelDeCaminhos caminhos(@RequestParam LocalDate inicio, @RequestParam LocalDate fim) {
 		validar(inicio, fim);
 		return AnalisadorDeCaminhos.analisar(repositorio.resultados(inicio, fim), repositorio.destaques(inicio, fim));
+	}
+
+	@Override
+	public List<Sugestao> sugestoes(LocalDate inicio, LocalDate fim) {
+		return caminhos(inicio, fim).rotas().stream().map(Rota::sugestao).filter(Objects::nonNull).toList();
 	}
 
 	/** O link com código de cada conteúdo publicado no período. */

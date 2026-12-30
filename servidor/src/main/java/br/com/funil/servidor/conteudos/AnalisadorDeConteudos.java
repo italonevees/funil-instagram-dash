@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
+import br.com.funil.servidor.acoes.Medida;
+import br.com.funil.servidor.acoes.Sugestao;
 import br.com.funil.servidor.conteudos.PainelDeConteudos.Analise;
 import br.com.funil.servidor.conteudos.PainelDeConteudos.Cobertura;
 import br.com.funil.servidor.conteudos.PainelDeConteudos.Padrao;
@@ -31,6 +33,8 @@ final class AnalisadorDeConteudos {
 
 	private static final Locale BRASIL = Locale.of("pt", "BR");
 
+	static final Map<String, String> UM = Map.of("reels", "reel", "post", "post", "stories", "story");
+
 	private AnalisadorDeConteudos() {
 	}
 
@@ -41,7 +45,7 @@ final class AnalisadorDeConteudos {
 
 		var sinais = sinaisDe(formato, resultados);
 		var analises = resultados.stream()
-				.map(r -> analisarUm(r, normal, sinais))
+				.map(r -> analisarUm(formato, r, normal, sinais))
 				.sorted(Comparator.comparing(Analise::veredito)
 						.thenComparing(a -> a.resultado().vendas(), Comparator.reverseOrder())
 						.thenComparing(Analise::leadsPorMil, Comparator.reverseOrder()))
@@ -49,50 +53,69 @@ final class AnalisadorDeConteudos {
 		return new PainelDeConteudos(formato, normal, analises, padroes(resultados), cobertura);
 	}
 
-	private static Analise analisarUm(ResultadoDoConteudo r, double normal, List<Sinal> sinais) {
+	private static Analise analisarUm(String formato, ResultadoDoConteudo r, double normal, List<Sinal> sinais) {
 		double taxa = porMil(r.leads(), r.alcance());
 		double esperado = normal * r.alcance() / 1000;
 		String meta = "Pelo menos %s com um alcance parecido.".formatted(leads(paraCima(esperado)));
 
 		if (normal == 0) {
-			return new Analise(r, taxa, Veredito.TESTAR, "Este formato ainda não trouxe leads identificados.",
+			return analise(r, taxa, Veredito.TESTAR, "Este formato ainda não trouxe leads identificados.",
 					"Coloque uma palavra-chave própria em cada conteúdo, para saber de onde a pessoa veio.",
-					"Identificar o primeiro lead.");
+					"Identificar o primeiro lead.",
+					"Refazer %s com uma palavra-chave própria.".formatted(entreAspas(r)), refazer(formato, r, 1, 0));
 		}
 		if (esperado < MINIMO_DE_LEADS_ESPERADOS) {
-			return new Analise(r, taxa, Veredito.TESTAR,
+			long alcance = paraCima(1000 * MINIMO_DE_LEADS_ESPERADOS / normal);
+			return analise(r, taxa, Veredito.TESTAR,
 					"Alcance de só %s: pouco para concluir.".formatted(inteiro(r.alcance())),
 					"Publique de novo em outro dia ou horário antes de decidir.",
-					"Alcance de pelo menos %s, para dar para comparar."
-							.formatted(inteiro(paraCima(1000 * MINIMO_DE_LEADS_ESPERADOS / normal))));
+					"Alcance de pelo menos %s, para dar para comparar.".formatted(inteiro(alcance)),
+					"Publicar %s de novo, em outro dia ou horário.".formatted(entreAspas(r)),
+					Medida.alcanceNovo(formato, r.id(), r.alcance(), alcance));
 		}
 
 		double vezes = taxa / normal;
 		if (vezes >= MUITO_ACIMA && r.vendas() > 0) {
-			return new Analise(r, taxa, Veredito.REPLICAR,
-					"Trouxe %s vezes o normal de leads e %s.".formatted(decimal(vezes), vendas(r.vendas())),
+			long metaDeLeads = paraCima(esperado * MUITO_ACIMA);
+			return analise(r, taxa, Veredito.REPLICAR,
+					"Trouxe %s a média de leads e %s.".formatted(vezes(vezes), vendas(r.vendas())),
 					"Faça outro com a mesma receita: %s, gancho de %s e %s. Mude só o assunto."
 							.formatted(r.tema(), r.gancho(), chamada(r)),
-					"Pelo menos %s e 1 venda, com um alcance parecido."
-							.formatted(leads(paraCima(esperado * MUITO_ACIMA))));
+					"Pelo menos %s e 1 venda, com um alcance parecido.".formatted(leads(metaDeLeads)),
+					"Publicar outro %s na linha de %s.".formatted(UM.get(formato), entreAspas(r)),
+					refazer(formato, r, metaDeLeads, 1));
 		}
 		if (vezes >= MUITO_ACIMA) {
-			return new Analise(r, taxa, Veredito.TESTAR,
-					"Trouxe %s vezes o normal de leads, mas nenhum comprou até agora.".formatted(decimal(vezes)),
+			return analise(r, taxa, Veredito.TESTAR,
+					"Trouxe %s a média de leads, mas nenhum comprou até agora.".formatted(vezes(vezes)),
 					"Mantenha o conteúdo. Reveja a conversa e a oferta que vêm depois do lead.",
-					"1 venda entre os próximos %s.".formatted(leads(r.leads())));
+					"1 venda entre os próximos %s.".formatted(leads(r.leads())),
+					"Rever as mensagens do direct para quem veio de %s.".formatted(entreAspas(r)),
+					Medida.vendasDoConteudo(formato, r.id(), r.vendas(), r.leads()));
 		}
 
 		String ajuste = ajuste(r, sinais);
 		if (vezes <= MUITO_ABAIXO && r.vendas() == 0) {
 			String motivo = r.leads() == 0
 					? "Alcance de %s e nenhum lead.".formatted(inteiro(r.alcance()))
-					: "Trouxe só %s do normal de leads.".formatted(porcento(vezes));
+					: "Trouxe só %s da média de leads.".formatted(porcento(vezes));
 			return new Analise(r, taxa, Veredito.EVITAR, motivo, "Não repita do jeito que está. " + ajuste,
-					"Se refizer: " + meta.toLowerCase(BRASIL));
+					"Se refizer: " + meta.toLowerCase(BRASIL), null);
 		}
-		return new Analise(r, taxa, Veredito.TESTAR,
-				"Trouxe %s do normal de leads e %s.".formatted(porcento(vezes), vendas(r.vendas())), ajuste, meta);
+		return analise(r, taxa, Veredito.TESTAR,
+				"Trouxe %s da média de leads e %s.".formatted(porcento(vezes), vendas(r.vendas())), ajuste, meta,
+				"Refazer %s. %s".formatted(entreAspas(r), ajuste), refazer(formato, r, paraCima(esperado), 0));
+	}
+
+	/** @param fazer a ação com o nome do conteúdo, para fazer sentido fora desta tela */
+	private static Analise analise(ResultadoDoConteudo r, double taxa, Veredito veredito, String motivo, String acao,
+			String meta, String fazer, Medida medida) {
+		return new Analise(r, taxa, veredito, motivo, acao, meta, new Sugestao(fazer, motivo, meta, medida));
+	}
+
+	private static Medida refazer(String formato, ResultadoDoConteudo r, long metaDeLeads, long metaDeVendas) {
+		return Medida.conteudoNovo("refazer-" + r.id(), Medida.SOCIAL_MEDIA, formato, r.id(), r.leads(), r.alcance(),
+				metaDeLeads, metaDeVendas);
 	}
 
 	// ---------- Diagnóstico: qual sinal explica o resultado ----------
@@ -193,12 +216,18 @@ final class AnalisadorDeConteudos {
 		return (long) Math.ceil(valor - 1e-9);
 	}
 
+	/** O título vai entre aspas na frase, então as aspas de dentro viram simples. */
+	private static String entreAspas(ResultadoDoConteudo r) {
+		return "“" + r.titulo().replace('"', '\'') + "”";
+	}
+
 	private static String leads(long quantidade) {
 		return quantidade == 1 ? "1 lead" : inteiro(quantidade) + " leads";
 	}
 
-	private static String decimal(double valor) {
-		return String.format(BRASIL, "%.1f", valor);
+	/** Em português, 1,9 ainda é singular: "1,9 vez", "2,0 vezes". */
+	private static String vezes(double valor) {
+		return String.format(BRASIL, "%.1f", valor) + (Math.round(valor * 10) < 20 ? " vez" : " vezes");
 	}
 
 	private static String inteiro(long valor) {

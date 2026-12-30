@@ -6,6 +6,12 @@ const decimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maxim
 const porcento = (valor) => (valor === null ? '–' : `${decimal.format(valor)}%`);
 const nomeDaOrigem = (origem) => origem.charAt(0).toUpperCase() + origem.slice(1);
 const plural = (n, um, varios) => `${numero.format(n)} ${n === 1 ? um : varios}`;
+const FORMATOS = {
+  reels: { titulo: 'Reels', um: 'reel', varios: 'reels' },
+  post: { titulo: 'Posts', um: 'post', varios: 'posts' },
+  stories: { titulo: 'Stories', um: 'story', varios: 'stories' },
+};
+const tituloDoFormato = (formato) => FORMATOS[formato]?.titulo ?? nomeDaOrigem(formato);
 const NOME_DO_VEREDITO = { REPLICAR: 'Replicar', TESTAR: 'Testar de novo', EVITAR: 'Evitar' };
 
 // ---------- Datas ----------
@@ -32,6 +38,56 @@ async function buscar(endereco) {
   const resposta = await fetch(endereco);
   if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status}`);
   return resposta.json();
+}
+
+async function enviar(metodo, endereco, dados) {
+  const resposta = await fetch(endereco, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status}`);
+}
+
+// ---------- Da sugestão à ação ----------
+
+// As ações que o time já assumiu e que ainda não têm resultado final.
+async function chavesEmAberto() {
+  return new Set((await buscar('/api/acoes')).filter((acao) => acao.emAberto).map((acao) => acao.chave));
+}
+
+// O botão "Vamos fazer" de uma sugestão, ou o aviso de que ela já está na lista.
+function desenharCompromisso(sugestao, abertas, periodo, aoGuardar = () => {}) {
+  const { chave } = sugestao.medida;
+  const lugar = criar('p', 'compromisso');
+  const jaEsta = () => {
+    const link = criar('a', '', 'Já está no Plano do time');
+    link.href = 'acoes.html';
+    lugar.replaceChildren(link);
+    return link;
+  };
+  if (abertas.has(chave)) {
+    jaEsta();
+    return lugar;
+  }
+  const botao = criar('button', 'botao-leve', 'Vamos fazer');
+  botao.type = 'button';
+  botao.setAttribute('aria-label', `Vamos fazer: ${sugestao.fazer}`);
+  botao.addEventListener('click', async () => {
+    botao.disabled = true;
+    try {
+      await enviar('POST', '/api/acoes', { chave, ...periodo });
+      abertas.add(chave);
+      jaEsta().focus();
+      aoGuardar();
+    } catch (erro) {
+      console.error(erro);
+      botao.disabled = false;
+      botao.textContent = 'Não guardou. Tentar de novo';
+    }
+  });
+  lugar.append(botao);
+  return lugar;
 }
 
 // ---------- Tela ----------

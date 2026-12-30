@@ -31,7 +31,7 @@ class CaminhosRepositorio {
 		return banco.sql("""
 				select l.origem as formato, l.caminho, c.titulo, count(distinct v.pessoa) as vendas
 				from eventos l
-				join eventos v on v.pessoa = l.pessoa and v.etapa = 'venda'
+				join vendas_creditadas v on v.lead_id = l.id
 				join conteudos c on c.id = l.conteudo_id
 				where l.etapa = 'lead' and l.caminho is not null
 				  and l.ocorrido_em >= cast(:inicio as date)::timestamp at time zone 'America/Sao_Paulo'

@@ -15,12 +15,12 @@ function nomeDaRota(formato, caminho) {
   return `${inicio} → ${meio} → compra`;
 }
 
-function desenharRotas(painel) {
+function desenharRotas(painel, abertas, periodo) {
   const { rotas } = painel;
   const comVenda = rotas.some((r) => r.vendas > 0); // as rotas já vêm da que mais vendeu para a que menos vendeu
   el('titulo-rotas').textContent = !comVenda
     ? 'Nenhuma venda com caminho conhecido no período'
-    : `${nomeDaRota(rotas[0].formato, rotas[0].caminho)}: ${numero.format(rotas[0].vendas)} de ${plural(painel.vendas, 'venda', 'vendas')}`;
+    : `O que mais vende: ${nomeDaRota(rotas[0].formato, rotas[0].caminho).toLowerCase()}, com ${numero.format(rotas[0].vendas)} de ${plural(painel.vendas, 'venda', 'vendas')}`;
   const semOrigem = painel.leadsSemOrigem === 0
     ? 'Todos os leads têm origem conhecida.'
     : `Sem origem conhecida: ${plural(painel.leadsSemOrigem, 'lead', 'leads')} e ${plural(painel.vendasSemOrigem, 'venda', 'vendas')}.`;
@@ -50,6 +50,7 @@ function desenharRotas(painel) {
       const lista = r.destaques.slice(0, 3).map((d) => `${d.titulo} (${numero.format(d.vendas)})`).join(', ');
       texto.append(comRotulo('Quem mais vendeu por aqui', lista, 'detalhe'));
     }
+    if (r.sugestao) texto.append(desenharCompromisso(r.sugestao, abertas, periodo));
     const linha = document.createElement('li');
     linha.append(criar('span', `selo ${r.situacao}`, SITUACOES[r.situacao]), texto);
     return linha;
@@ -62,7 +63,7 @@ function desenharRotas(painel) {
     const lista = criar('ul', 'plano');
     lista.append(...rotas.filter((r) => r.formato === formato).map(desenharRota));
     const grupo = document.createElement('section');
-    grupo.append(criar('h3', '', FORMATOS[formato]?.titulo ?? nomeDaOrigem(formato)), lista);
+    grupo.append(criar('h3', '', tituloDoFormato(formato)), lista);
     return grupo;
   }));
 }
@@ -123,13 +124,15 @@ async function atualizar() {
   el('resultado').classList.add('carregando');
   try {
     const periodo = new URLSearchParams({ inicio, fim });
-    const [painel, links] = await Promise.all([buscar(`/api/caminhos?${periodo}`), buscar(`/api/links?${periodo}`)]);
+    const [painel, links, abertas] = await Promise.all([
+      buscar(`/api/caminhos?${periodo}`), buscar(`/api/links?${periodo}`), chavesEmAberto(),
+    ]);
     if (pedido !== ultimoPedido) return; // já existe um pedido mais novo
     const vazio = painel.rotas.length === 0 && links.length === 0;
     el('resultado').hidden = vazio;
     mostrarMensagem(vazio ? 'Nenhum lead ou conteúdo no período.' : '');
     if (vazio) return;
-    desenharRotas(painel);
+    desenharRotas(painel, abertas, { inicio, fim });
     desenharLinks(links);
   } catch (erro) {
     console.error(erro);
