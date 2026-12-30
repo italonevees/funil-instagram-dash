@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conteúdos · Funil do Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html">Funil</a>
+      <a href="conteudos.html" aria-current="page">Conteúdos</a>
+    </nav>
+    <header>
+      <h1>O que replicar e o que evitar</h1>
+      <p class="apoio">Cada conteúdo comparado só com os do mesmo formato, pelo que trouxe de leads e vendas</p>
+      <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes conteúdos e números são inventados e não representam um perfil real.</p>
+    </header>
+
+    <form class="filtros" id="filtros">
+      <div class="atalhos" role="group" aria-label="Formato">
+        <button type="button" data-formato="reels" aria-pressed="true">Reels</button>
+        <button type="button" data-formato="post" aria-pressed="false">Posts</button>
+        <button type="button" data-formato="stories" aria-pressed="false">Stories</button>
+      </div>
+      <div class="atalhos" role="group" aria-label="Atalhos de período">
+        <button type="button" data-dias="7" aria-pressed="false">7 dias</button>
+        <button type="button" data-dias="30" aria-pressed="true">30 dias</button>
+        <button type="button" data-dias="tudo" aria-pressed="false">Tudo</button>
+      </div>
+      <label>Publicados de <input type="date" id="inicio" required></label>
+      <label>Até <input type="date" id="fim" required></label>
+    </form>
+
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+
+    <div id="resultado">
+      <section class="cartao">
+        <h2>Plano de ação</h2>
+        <p class="apoio" id="resumo"></p>
+        <ul class="plano" id="plano"></ul>
+      </section>
+
+      <section class="cartao secao">
+        <h2>O que os melhores têm em comum</h2>
+        <p class="apoio">Leads a cada mil de alcance. É uma pista para o próximo teste, não uma prova.</p>
+        <div class="padroes" id="padroes"></div>
+      </section>
+
+      <section class="cartao secao">
+        <h2>Todos os números</h2>
+        <p class="apoio" id="nota-tabela"></p>
+        <div class="rolagem"><table id="tabela"></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="comum.js"></script>
+  <script src="conteudos.js"></script>
+</body>
+</html>

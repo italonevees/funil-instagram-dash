@@ -1,0 +1,16 @@
+name: funil
+
+services:
+  banco:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: funil
+      POSTGRES_USER: funil
+      POSTGRES_PASSWORD: funil_local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados-banco:/var/lib/postgresql
+
+volumes:
+  dados-banco:

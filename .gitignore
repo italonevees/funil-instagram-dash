@@ -1,0 +1,4 @@
+# Configurações locais, fora do projeto
+.claude/
+.idea/
+.DS_Store

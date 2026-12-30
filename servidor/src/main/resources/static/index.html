@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funil do Instagram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main class="pagina">
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html" aria-current="page">Funil</a>
+      <a href="conteudos.html">Conteúdos</a>
+    </nav>
+    <header>
+      <h1>Funil do Instagram</h1>
+      <p class="apoio">Em qual etapa as pessoas param antes de comprar</p>
+      <p class="aviso" id="aviso-exemplo" hidden><strong>Dados de exemplo.</strong> Estes números são inventados e não representam um perfil real.</p>
+    </header>
+
+    <!-- Os filtros valem para tudo o que está abaixo deles -->
+    <form class="filtros" id="filtros">
+      <div class="atalhos" role="group" aria-label="Atalhos de período">
+        <button type="button" data-dias="7" aria-pressed="false">7 dias</button>
+        <button type="button" data-dias="30" aria-pressed="true">30 dias</button>
+        <button type="button" data-dias="tudo" aria-pressed="false">Tudo</button>
+      </div>
+      <label>De <input type="date" id="inicio" required></label>
+      <label>Até <input type="date" id="fim" required></label>
+      <label>Origem
+        <select id="origem"><option value="">Todas</option></select>
+      </label>
+    </form>
+
+    <p class="aviso" id="mensagem" role="status" hidden></p>
+
+    <div id="resultado">
+      <dl class="numeros">
+        <div class="cartao"><dt>Alcance</dt><dd id="n-alcance">–</dd></div>
+        <div class="cartao"><dt>Leads</dt><dd id="n-leads">–</dd></div>
+        <div class="cartao"><dt>Vendas</dt><dd id="n-vendas">–</dd></div>
+        <div class="cartao"><dt>Vendas a cada 100 leads</dt><dd id="n-taxa">–</dd></div>
+      </dl>
+
+      <section class="cartao">
+        <h2>Quantos passam para a próxima etapa</h2>
+        <p class="apoio">A barra mostra a parte que veio da etapa anterior</p>
+        <ol class="funil" id="funil"></ol>
+      </section>
+
+      <section class="cartao secao">
+        <h2>Quem traz alcance e quem traz venda</h2>
+        <p class="apoio">Participação de cada origem no total do período. Este gráfico sempre compara todas.</p>
+        <div class="grafico"><canvas id="grafico-origens" role="img" aria-label="Participação de cada origem no alcance e nas vendas. Os valores estão na tabela abaixo."></canvas></div>
+        <details>
+          <summary>Ver os números em tabela</summary>
+          <div class="rolagem"><table id="tabela-origens"></table></div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script src="bibliotecas/chart.umd.min.js"></script>
+  <script src="comum.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

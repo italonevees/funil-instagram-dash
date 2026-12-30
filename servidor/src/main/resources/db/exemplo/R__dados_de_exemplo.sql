@@ -1,0 +1,125 @@
+-- DADOS INVENTADOS, de 01/12/2026 a 30/12/2026. Não representam o Instagram real.
+
+-- Trava de segurança: este arquivo só pode rodar no espaço "exemplo".
+do $$
+begin
+    if current_schema() <> 'exemplo' then
+        raise exception 'Dados de exemplo só podem ir para o schema exemplo';
+    end if;
+end $$;
+
+truncate eventos, totais_diarios, metricas_conteudo, conteudos, seguidores_diarios restart identity;
+
+-- Topo do funil: um total por dia, origem e etapa.
+-- "variacao" faz os números subirem e descerem um pouco a cada dia.
+insert into totais_diarios (dia, origem, etapa, quantidade)
+select date '2026-12-01' + n, b.origem, b.etapa, round(b.media * v.variacao)
+from generate_series(0, 29) as n
+cross join (values
+    ('reels',   'alcance',       900),
+    ('reels',   'visita_perfil',  54),
+    ('reels',   'clique_link',     5),
+    ('stories', 'alcance',       300),
+    ('stories', 'visita_perfil',  45),
+    ('stories', 'clique_link',     9),
+    ('post',    'alcance',       400),
+    ('post',    'visita_perfil',  32),
+    ('post',    'clique_link',     4)
+) as b (origem, etapa, media)
+cross join lateral (select 0.8 + (n * 7 % 11) * 0.04 as variacao) as v;
+
+-- Conteúdos fictícios. As colunas "por mil" são a cada 1.000 pessoas alcançadas.
+create temporary table roteiro on commit drop as
+select *
+from (values
+    -- formato, dia, título, tema, gancho, chamada, alcance, compart, salvos, visitas, seguid, toques, respostas, saídas, pulos, leads, conversas, vendas
+    ('reels',    2, '3 erros que travam suas vendas',      'tutorial',   'erro comum', 'palavra-chave', 2100, 24, 38, null, null, null, null, null, 31.0, 7, 4, 1),
+    ('reels',    5, 'Um dia comigo no escritório',         'bastidores', 'história',   'nenhuma',       1800,  5,  4, null, null, null, null, null, 58.0, 0, 0, 0),
+    ('reels',    8, 'Como responder "tá caro"',            'tutorial',   'pergunta',   'palavra-chave', 1500, 27, 41, null, null, null, null, null, 34.0, 6, 3, 1),
+    ('reels',   11, 'Minha mesa de trabalho',              'bastidores', 'história',   'nenhuma',       1700,  4,  5, null, null, null, null, null, 55.0, 1, 0, 0),
+    ('reels',   14, 'Cliente conta o resultado',           'depoimento', 'história',   'link',          1300, 12, 14, null, null, null, null, null, 44.0, 3, 2, 0),
+    ('reels',   17, 'Áudio do momento',                    'tendência',  'pergunta',   'nenhuma',       1900, 31,  6, null, null, null, null, null, 39.0, 1, 0, 0),
+    ('reels',   20, '5 mensagens prontas para vender',     'tutorial',   'número',     'palavra-chave', 1600, 29, 52, null, null, null, null, null, 33.0, 7, 2, 0),
+    ('reels',   23, 'Aviso rápido sobre as vagas',         'oferta',     'pergunta',   'link',           500,  6,  4, null, null, null, null, null, 47.0, 1, 0, 0),
+
+    ('post',     1, 'Checklist para vender no direct',     'tutorial',   'número',     'palavra-chave', 1150, 21, 62,   74,    9, null, null, null, null, 6, 4, 2),
+    ('post',     5, 'Foto da equipe',                      'bastidores', 'história',   'nenhuma',       1100,  3,  3,   48,    2, null, null, null, null, 0, 0, 0),
+    ('post',     9, 'Antes e depois de uma cliente',       'depoimento', 'história',   'link',           900, 14, 22,   80,    6, null, null, null, null, 4, 2, 1),
+    ('post',    13, 'Frase motivacional',                  'tendência',  'história',   'nenhuma',       1000, 18,  9,   22,    3, null, null, null, null, 0, 0, 0),
+    ('post',    17, 'Como montar sua oferta',              'tutorial',   'pergunta',   'palavra-chave', 1050, 17, 55,   66,    7, null, null, null, null, 5, 2, 0),
+    ('post',    21, 'Promoção de fim de ano',              'oferta',     'número',     'link',          1000,  8, 10,   60,    2, null, null, null, null, 2, 1, 0),
+    ('post',    24, 'Bastidores da entrega',               'bastidores', 'história',   'link',           600,  5,  7,   50,    3, null, null, null, null, 1, 0, 0),
+
+    ('stories',  1, 'Enquete: vender no direct é difícil?','tutorial',   'pergunta',   'palavra-chave',  210, 10, null, 90,   10,   52,   67,   70, null,  9, 6, 2),
+    ('stories',  3, 'Café da manhã',                       'bastidores', 'história',   'nenhuma',        230,  4, null, 30,    4,    0,   13,  170, null,  1, 0, 0),
+    ('stories',  5, 'Mensagem de uma cliente',             'depoimento', 'história',   'link',           220, 14, null, 95,    9,  118,   32,   68, null, 11, 7, 3),
+    ('stories',  7, 'Caixinha de perguntas',               'tutorial',   'pergunta',   'palavra-chave',  240,  8, null, 88,    8,   50,   92,   75, null, 10, 6, 2),
+    ('stories',  9, 'Repost de um meme',                   'tendência',  'história',   'nenhuma',        250, 28, null, 20,    0,    0,   16,  148, null,  1, 0, 0),
+    ('stories', 11, 'Últimas vagas do mês',                'oferta',     'número',     'link',           230,  9, null, 91,    4,  139,   26,   83, null, 12, 8, 4),
+    ('stories', 13, 'Chegando no escritório',              'bastidores', 'história',   'nenhuma',        215,  5, null, 33,    5,    0,   19,  163, null,  2, 1, 0),
+    ('stories', 15, 'Resultado em 30 dias',                'depoimento', 'número',     'link',           225, 13, null, 84,    9,  107,   27,   76, null,  9, 6, 2),
+    ('stories', 17, 'Dica rápida de roteiro',              'tutorial',   'pergunta',   'link',           220, 14, null, 77,    5,   86,   36,   82, null,  6, 3, 1),
+    ('stories', 19, 'Sequência longa sobre a rotina',      'bastidores', 'história',   'link',           235,  4, null, 38,    0,   34,   13,  213, null,  3, 1, 0),
+    ('stories', 21, 'Promoção relâmpago',                  'oferta',     'pergunta',   'link',            50, 20, null, 80,    0,  100,   20,   80, null,  1, 1, 0),
+    ('stories', 23, 'Perguntas sobre o método',            'tutorial',   'pergunta',   'palavra-chave',  225,  9, null, 84,    9,   58,   71,   80, null,  7, 4, 1)
+) as r (formato, dia, titulo, tema, gancho, chamada, alcance, compart, salvos, visitas, seguidores,
+        toques, respostas, saidas, pulos, leads, conversas, vendas);
+
+insert into conteudos (formato, titulo, tema, gancho, chamada, publicado_em)
+select formato, titulo, tema, gancho, chamada,
+       (date '2026-11-30' + dia + time '09:00') at time zone 'America/Sao_Paulo'
+from roteiro
+order by dia, formato;
+
+-- Divide o total de cada conteúdo pelos dias em que ele circulou: reels 5, posts 4 e stories 1.
+-- Arredondar o acumulado, e não cada dia, faz a soma dos dias bater com o total.
+insert into metricas_conteudo (conteudo_id, dia, alcance, compartilhamentos, salvamentos, visitas_perfil,
+                               seguidores, toques_link, respostas, saidas, pulos_pct)
+select c.id,
+       date '2026-11-30' + r.dia + d,
+       round(r.alcance * f.ate) - round(r.alcance * f.antes),
+       round(r.alcance * r.compart    / 1000.0 * f.ate) - round(r.alcance * r.compart    / 1000.0 * f.antes),
+       round(r.alcance * r.salvos     / 1000.0 * f.ate) - round(r.alcance * r.salvos     / 1000.0 * f.antes),
+       round(r.alcance * r.visitas    / 1000.0 * f.ate) - round(r.alcance * r.visitas    / 1000.0 * f.antes),
+       round(r.alcance * r.seguidores / 1000.0 * f.ate) - round(r.alcance * r.seguidores / 1000.0 * f.antes),
+       round(r.alcance * r.toques     / 1000.0 * f.ate) - round(r.alcance * r.toques     / 1000.0 * f.antes),
+       round(r.alcance * r.respostas  / 1000.0 * f.ate) - round(r.alcance * r.respostas  / 1000.0 * f.antes),
+       round(r.alcance * r.saidas     / 1000.0 * f.ate) - round(r.alcance * r.saidas     / 1000.0 * f.antes),
+       r.pulos
+from roteiro r
+join conteudos c on c.titulo = r.titulo
+cross join lateral (select case r.formato when 'reels' then 5 when 'post' then 4 else 1 end as dias) as v
+cross join lateral generate_series(0, v.dias - 1) as d
+cross join lateral (select d::numeric / v.dias as antes, (d + 1)::numeric / v.dias as ate) as f;
+
+insert into seguidores_diarios (dia, novos)
+select date '2026-12-01' + n, 8 + n * 5 % 7
+from generate_series(0, 29) as n;
+
+-- Fundo do funil: pessoas fictícias. Algumas não têm conteúdo identificado, como na vida real.
+with grupos as (
+    select r.formato as origem, c.id as conteudo_id, r.dia, r.leads, r.conversas, r.vendas
+    from roteiro r
+    join conteudos c on c.titulo = r.titulo
+    union all
+    values ('reels', null::bigint, 6, 4, 1, 0), ('post', null, 10, 3, 1, 0), ('stories', null, 14, 9, 5, 1)
+),
+pessoas as (
+    select g.origem,
+           g.origem || '-' || lpad((row_number() over (partition by g.origem order by g.dia, i))::text, 3, '0') as pessoa,
+           g.conteudo_id,
+           i,
+           g.conversas,
+           g.vendas,
+           -- vira lead de 1 hora a 2 dias depois da publicação
+           (date '2026-11-30' + g.dia + i % 3 + make_interval(hours => 10 + i))
+               at time zone 'America/Sao_Paulo' as virou_lead_em
+    from grupos g
+    cross join lateral generate_series(1, g.leads) as i
+)
+insert into eventos (pessoa, origem, etapa, ocorrido_em, conteudo_id)
+select pessoa, origem, 'lead', virou_lead_em, conteudo_id from pessoas
+union all
+select pessoa, origem, 'conversa', virou_lead_em + interval '1 day', null from pessoas where i <= conversas
+union all
+select pessoa, origem, 'venda', virou_lead_em + interval '3 days', null from pessoas where i <= vendas;
